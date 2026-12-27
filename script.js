@@ -166,17 +166,32 @@ $('candleSelect').onchange=e=>{candle=e.target.value;save('candle',candle);loadT
 $('endSelect').onchange=e=>{endMethod=e.target.value;save('end',endMethod);loadTimes();};
 $('prevMonth').onclick=()=>moveMonth(-1);$('nextMonth').onclick=()=>moveMonth(1);
 $('todayButton').onclick=()=>{today=C.civilToday(currentZone());view=C.date(today.getUTCFullYear(),today.getUTCMonth(),1);selected=C.key(today);renderCalendar();renderHoliday();};
-const questionForm=$('questionForm'),formMessage=$('formMessage');
-questionForm.onsubmit=e=>{
- if(!['http:','https:'].includes(location.protocol)){e.preventDefault();formMessage.textContent='Откройте сайт через локальный веб-сервер или опубликованный адрес. Можно также открыть черновик письма ниже.';return;}
- formMessage.textContent='Завершите отправку в открывшейся вкладке. Там появится подтверждение сервиса отправки.';
-};
-$('questionMailto').onclick=()=>{
+const questionForm=$('questionForm'),formMessage=$('formMessage'),questionSubmit=$('questionSubmit')||questionForm.querySelector('button[type=submit]');
+function openQuestionEmail(){
  if(!questionForm.reportValidity())return;
  const body='Имя: '+($('questionName').value||'Не указано')+'\nПочта для ответа: '+$('questionEmail').value+'\n\n'+$('questionTextInput').value;
  location.href='mailto:kerenor5787@gmail.com?subject='+encodeURIComponent('Вопрос — Кэрэн Ор')+'&body='+encodeURIComponent(body);
- formMessage.textContent='Отправьте письмо в своей почтовой программе. Сайт не отправляет его автоматически.';
+ formMessage.textContent='Отправьте письмо в своей почтовой программе. Если она не открылась, напишите на kerenor5787@gmail.com.';
+}
+questionForm.onsubmit=async e=>{
+ e.preventDefault();
+ if(!questionForm.reportValidity())return;
+ if(questionForm.dataset.provider!=='formspree'){openQuestionEmail();return;}
+ const endpoint=questionForm.getAttribute('action')||'';
+ if(!/^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(endpoint)){formMessage.textContent='Служба отправки ещё не настроена. Используйте электронную почту.';return;}
+ if(questionSubmit.disabled)return;
+ questionSubmit.disabled=true;formMessage.textContent='Отправляю вопрос…';
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
+ try{
+  const response=await fetch(endpoint,{method:'POST',body:new FormData(questionForm),headers:{Accept:'application/json'},signal:controller.signal});
+  const result=await response.json().catch(()=>null);
+  if(!response.ok||result?.ok!==true){throw new Error('Сервис не подтвердил отправку.');}
+  questionForm.reset();formMessage.textContent='Ваш вопрос принят. Ответ будет направлен на указанную электронную почту.';
+ }catch(error){
+  formMessage.textContent='Не удалось подтвердить отправку. Текст вопроса сохранён в форме. Подождите немного или отправьте через электронную почту.';
+ }finally{clearTimeout(timeout);questionSubmit.disabled=false;}
 };
+$('questionMailto').onclick=openQuestionEmail;
 let preferredWidth=Number(load('width',410))||410;
 const maxWidth=()=>Math.min(580,Math.max(340,$('layout').clientWidth-470));
 function resize(w,persist=true){
@@ -194,13 +209,37 @@ handle.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key))
 window.addEventListener('resize',()=>resize(preferredWidth,false));
 // Published content only. The private editor never shares its draft storage here.
 const model=window.KerenContent,render=window.KerenRender;
-let content=model.EMPTY;
-try{content=model.publicData(window.KEREN_CONTENT||model.EMPTY);}catch{ $('articleList').append(make('p','status','Не удалось загрузить материалы сайта.')); }
-for(const a of content.articles)$('articleList').append(render.card(a));
-if(!content.articles.length)$('articleList').append(make('p','muted','Пока нет опубликованных статей.'));
-for(const v of content.videos)$('publishedVideos').append(render.youtube(v));
-for(const q of content.questions||[])$('publishedQuestions').append(render.question(q));
-if(!(content.questions||[]).length)$('publishedQuestions').append(make('p','muted','Опубликованных ответов пока нет.'));
+let content=model.EMPTY,contentSignature='';
+function renderPublished(data){
+ content=data;contentSignature=JSON.stringify(data);
+ const articles=$('articleList'),videos=$('publishedVideos'),questions=$('publishedQuestions');
+ articles.replaceChildren();videos.replaceChildren();questions.replaceChildren();
+ for(const a of data.articles)articles.append(render.card(a));
+ if(!data.articles.length)articles.append(make('p','muted','Пока нет опубликованных статей.'));
+ for(const v of data.videos)videos.append(render.youtube(v));
+ if(!data.videos.length)videos.append(make('p','muted','Пока нет опубликованных видеозаписей.'));
+ for(const q of data.questions||[])questions.append(render.question(q));
+ if(!(data.questions||[]).length)questions.append(make('p','muted','Опубликованных ответов пока нет.'));
+}
+try{renderPublished(model.publicData(window.KEREN_CONTENT||model.EMPTY));}catch{ $('articleList').append(make('p','status','Не удалось загрузить материалы сайта.')); }
+let refreshing=false,lastRefresh=0;
+async function refreshPublished(force=false){
+ if(window.KerenPortable||!['http:','https:'].includes(location.protocol)||refreshing||(!force&&Date.now()-lastRefresh<15000))return;
+ refreshing=true;lastRefresh=Date.now();
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+ try{
+  const url=new URL('site-content.js',document.baseURI);url.searchParams.set('_fresh',String(Date.now()));
+  const response=await fetch(url.href,{cache:'no-store',credentials:'same-origin',signal:controller.signal});
+  if(!response.ok)throw Error('Content unavailable');
+  const match=(await response.text()).match(/^\s*window\.KEREN_CONTENT\s*=\s*([\s\S]+?)\s*;\s*$/);
+  if(!match)throw Error('Invalid content file');
+  const fresh=model.publicData(JSON.parse(match[1]));
+  if(JSON.stringify(fresh)!==contentSignature){
+   renderPublished(fresh);const route=location.hash.slice(1).split('?')[0];if(route.startsWith('article-')||route==='search')syncArticleRoute();
+  }
+ }catch{ /* Keep the last usable published copy, including for temporary network problems. */ }
+ finally{clearTimeout(timeout);refreshing=false;}
+}
 $('videoForm').addEventListener('submit',e=>{
  e.preventDefault();const id=model.videoId($('videoUrl').value);
  if(!id){$('videoStatus').textContent='Введите ссылку на конкретное видео YouTube.';return;}
@@ -229,5 +268,7 @@ function syncArticleRoute(){
  requestAnimationFrame(()=>{const target=route==='about'?$('about'):route==='questions'?$('questions'):articleRoute?$('articleReader'):route==='scriptures'?$('bible'):home?$('home'):$(route);if(window.innerWidth<=850&&route!=='about'&&route!=='questions'){window.scrollTo(0,0);}else target?.scrollIntoView({block:'start',behavior:'auto'});if(route==='videos'&&params.get('video'))document.getElementById('video-'+params.get('video'))?.scrollIntoView({block:'center'});if(route==='questions'&&params.get('answer')){const item=document.getElementById('answer-'+params.get('answer'));if(item){item.open=true;item.scrollIntoView({block:'center'});}}});
 }
 window.addEventListener('hashchange',syncArticleRoute);
-resize(preferredWidth,false);applyLanguage();loadTimes();syncArticleRoute();
+resize(preferredWidth,false);applyLanguage();loadTimes();syncArticleRoute();refreshPublished(true);
+window.addEventListener('focus',()=>refreshPublished());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshPublished();});
 setInterval(()=>{const now=C.civilToday(currentZone());if(C.key(now)!==C.key(today)){today=now;renderCalendar();renderHoliday();loadTimes();}},60000);

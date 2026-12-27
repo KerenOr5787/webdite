@@ -311,8 +311,19 @@ async function exportSite(){
  catch(e){result(e.message,true);}
  finally{publishingCheck=false;$('downloadSite').disabled=false;}
 }
+async function checkPublished(){
+ if(!project)return;
+ $('checkPublished').disabled=true;result('Проверяю размещённый сайт…');
+ try{
+  const fresh=await readPublic(),expected=lastExported||await fingerprint(preparePublic());
+  if(fresh.fingerprint===expected){
+   baseFingerprint=fresh.fingerprint;dirty();await saveNow();result('Готово! Материалы опубликованы и доступны посетителям. Можно открыть сайт.');
+  }else{result('На сайте пока другая версия материалов. Проверь, что в GitHub загружен файл site-content.js и сборка завершилась. Затем повтори проверку.',true);}
+ }catch(e){result('Не удалось проверить сайт: '+e.message,true);}
+ finally{$('checkPublished').disabled=false;}
+}
 async function init(){
- try{project=await loadProject();if(!baseFingerprint){baseFingerprint=await fingerprint(M.serialize(initial()));}revision=1;setSection('articles');setState('Проект открыт');saveNow();}
+ try{try{const fresh=await readPublic();window.KEREN_CONTENT=fresh.data;}catch{}project=await loadProject();if(!baseFingerprint){baseFingerprint=await fingerprint(M.serialize(initial()));}revision=1;setSection('articles');setState('Проект открыт');saveNow();}
  catch(e){message('Не удалось открыть редактор: '+e.message,true);setState('Ошибка загрузки',true);return;}
  $('navArticles').onclick=()=>setSection('articles');$('navVideos').onclick=()=>setSection('videos');$('navQuestions').onclick=()=>setSection('questions');
  $('newItem').onclick=newItem;$('emptyCreate').onclick=newItem;$('searchItems').oninput=renderSidebar;
@@ -320,7 +331,7 @@ async function init(){
  $('saveBtn').onclick=async()=>{const ok=await saveNow();if(ok)message('Проект сохранён на этом устройстве.');};
  $('statusBtn').onclick=toggleStatus;$('editTab').onclick=()=>setView('edit');$('previewTab').onclick=()=>setView('preview');$('duplicateBtn').onclick=duplicateItem;$('deleteBtn').onclick=deleteItem;
  $('backupBtn').onclick=backup;$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=()=>{const f=$('importFile').files[0];$('importFile').value='';importProject(f);};
- $('publishSite').onclick=openPublish;$('closeDialog').onclick=()=>$('publishDialog').close();$('syncPublic').onclick=syncPublic;$('downloadSite').onclick=exportSite;
+ $('publishSite').onclick=openPublish;$('closeDialog').onclick=()=>$('publishDialog').close();$('syncPublic').onclick=syncPublic;$('downloadSite').onclick=exportSite;$('checkPublished').onclick=checkPublished;
  window.addEventListener('beforeunload',e=>{if(revision!==savedRevision||imageTasks){e.preventDefault();e.returnValue='';}});
  document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow();}});
 }

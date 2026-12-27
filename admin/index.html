@@ -14,7 +14,7 @@
 <script defer src="../references.js"></script>
 <script defer src="../video.js"></script>
 <script defer src="../content-renderer.js"></script>
-<script defer src="admin.js"></script>
+<script defer src="admin.js?v=20261227-publication-fix"></script>
 </head>
 <body class="admin-app">
 <header class="admin-header">
@@ -93,8 +93,9 @@
     <p>Открой GitHub, перетащи туда скачанный файл <strong>site-content.js</strong> и нажми <strong>Commit changes</strong> в ветке main. Если имя файла отличается, переименуй его обратно в site-content.js.</p>
     <a id="openUpload" class="admin-button secondary" href="https://github.com/KerenOr5787/webdite/upload/main" target="_blank" rel="noopener noreferrer">Открыть загрузку GitHub ↗</a>
   </div>
+  <div class="publish-method"><h3>3. Проверить публикацию</h3><p>Проверка покажет, совпадает ли уже размещённый сайт со скачанным файлом.</p><button id="checkPublished" class="secondary" type="button">Проверить, что материалы появились</button> <a class="admin-button secondary" href="https://github.com/KerenOr5787/webdite/actions" target="_blank" rel="noopener">Статус сборки GitHub ↗</a></div>
   <p id="publishResult" role="status" class="small-status"></p>
-  <p class="small-status">После сохранения в GitHub подожди, пока завершится обновление GitHub Pages. Редактор не запрашивает пароль и не хранит токены.</p>
+  <p class="small-status">После сохранения в GitHub вернись сюда и проверь публикацию. Сборка обычно занимает несколько минут. Редактор не запрашивает пароль и не хранит токены.</p>
 </dialog>
 </body>
 </html>

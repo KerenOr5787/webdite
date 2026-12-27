@@ -25,7 +25,7 @@
   <script defer src="bible.js"></script>
   <script defer src="quiz.js"></script>
   <script defer src="search.js"></script>
-  <script defer src="script.js"></script>
+  <script defer src="script.js?v=20261227-publication-fix"></script>
 </head>
 <body>
   <header class="site-header">
@@ -55,7 +55,7 @@
           <h2>Задать вопрос</h2>
           <p>Есть вопросы? Напишите их здесь.</p>
           <p><strong>ВНИМАНИЕ!</strong> В первую очередь рассматриваются вопросы, которые связаны с текстами Священного Писания, ведь более личные вопросы требуют знакомства с спрашивающим. Также старайтесь формулировать вопросы чётко, с толком. Если задаваемые вопросы затрагивают разные темы, желательно выделить только один или несколько однотипных, так как они могут касаться сложных и обширных тем, требующих глубоких ответов.</p>
-          <form id="questionForm" action="https://formsubmit.co/kerenor5787@gmail.com" method="POST" target="_blank">
+          <form id="questionForm" method="POST" data-provider="email">
             <input type="hidden" name="_subject" value="Новый вопрос — Кэрэн Ор">
             <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
             <label for="questionName">Имя (необязательно)</label>
@@ -64,8 +64,8 @@
             <input id="questionEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com">
             <label for="questionTextInput">Ваш вопрос</label>
             <textarea id="questionTextInput" name="message" required rows="5" maxlength="6000"></textarea>
-            <p class="form-message">Адрес нужен для личного ответа и не публикуется. Форма передаёт данные через FormSubmit. Не указывайте конфиденциальные сведения.</p>
-            <button type="submit">Отправить вопрос</button>
+            <p class="form-message">Адрес нужен для личного ответа и не публикуется. Пока настраивается новая служба отправки, можно отправить вопрос непосредственно по электронной почте. Не указывайте конфиденциальные сведения.</p>
+            <button type="submit" id="questionSubmit">Отправить вопрос по почте</button>
             <button type="button" class="secondary" id="questionMailto">Открыть черновик письма</button>
             <p id="formMessage" class="form-message" aria-live="polite"></p>
           </form>
