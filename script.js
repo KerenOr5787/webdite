@@ -35,7 +35,6 @@ function applyLanguage(){
  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
  document.querySelectorAll('[data-i18n-title]').forEach(el=>el.title=t(el.dataset.i18nTitle));
  $('aboutCopy').replaceChildren(...t('aboutParagraphs').map(text=>{const p=make('p');p.innerHTML=text;return p;}));
- $('questionName').placeholder=t('namePlaceholder');$('questionTextInput').placeholder=t('questionPlaceholder');
  $('citySearch').placeholder=t('cityPlaceholder');
  $('prevMonth').setAttribute('aria-label',t('previousMonth'));$('nextMonth').setAttribute('aria-label',t('nextMonth'));
  $('resizeHandle').setAttribute('aria-label',t('panelWidth'));$('calendarGrid').setAttribute('aria-label',t('calendarTitle'));
@@ -166,32 +165,6 @@ $('candleSelect').onchange=e=>{candle=e.target.value;save('candle',candle);loadT
 $('endSelect').onchange=e=>{endMethod=e.target.value;save('end',endMethod);loadTimes();};
 $('prevMonth').onclick=()=>moveMonth(-1);$('nextMonth').onclick=()=>moveMonth(1);
 $('todayButton').onclick=()=>{today=C.civilToday(currentZone());view=C.date(today.getUTCFullYear(),today.getUTCMonth(),1);selected=C.key(today);renderCalendar();renderHoliday();};
-const questionForm=$('questionForm'),formMessage=$('formMessage'),questionSubmit=$('questionSubmit')||questionForm.querySelector('button[type=submit]');
-function openQuestionEmail(){
- if(!questionForm.reportValidity())return;
- const body='Имя: '+($('questionName').value||'Не указано')+'\nПочта для ответа: '+$('questionEmail').value+'\n\n'+$('questionTextInput').value;
- location.href='mailto:kerenor5787@gmail.com?subject='+encodeURIComponent('Вопрос — Кэрэн Ор')+'&body='+encodeURIComponent(body);
- formMessage.textContent='Отправьте письмо в своей почтовой программе. Если она не открылась, напишите на kerenor5787@gmail.com.';
-}
-questionForm.onsubmit=async e=>{
- e.preventDefault();
- if(!questionForm.reportValidity())return;
- if(questionForm.dataset.provider!=='formspree'){openQuestionEmail();return;}
- const endpoint=questionForm.getAttribute('action')||'';
- if(!/^https:\/\/formspree\.io\/f\/[a-zA-Z0-9]+$/.test(endpoint)){formMessage.textContent='Служба отправки ещё не настроена. Используйте электронную почту.';return;}
- if(questionSubmit.disabled)return;
- questionSubmit.disabled=true;formMessage.textContent='Отправляю вопрос…';
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),18000);
- try{
-  const response=await fetch(endpoint,{method:'POST',body:new FormData(questionForm),headers:{Accept:'application/json'},signal:controller.signal});
-  const result=await response.json().catch(()=>null);
-  if(!response.ok||result?.ok!==true){throw new Error('Сервис не подтвердил отправку.');}
-  questionForm.reset();formMessage.textContent='Ваш вопрос принят. Ответ будет направлен на указанную электронную почту.';
- }catch(error){
-  formMessage.textContent='Не удалось подтвердить отправку. Текст вопроса сохранён в форме. Подождите немного или отправьте через электронную почту.';
- }finally{clearTimeout(timeout);questionSubmit.disabled=false;}
-};
-$('questionMailto').onclick=openQuestionEmail;
 let preferredWidth=Number(load('width',410))||410;
 const maxWidth=()=>Math.min(580,Math.max(340,$('layout').clientWidth-470));
 function resize(w,persist=true){

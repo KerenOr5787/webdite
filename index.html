@@ -25,7 +25,7 @@
   <script defer src="bible.js"></script>
   <script defer src="quiz.js"></script>
   <script defer src="search.js"></script>
-  <script defer src="script.js?v=20261227-publication-fix"></script>
+  <script defer src="script.js?v=20261228-google-forms"></script>
 </head>
 <body>
   <header class="site-header">
@@ -55,20 +55,11 @@
           <h2>Задать вопрос</h2>
           <p>Есть вопросы? Напишите их здесь.</p>
           <p><strong>ВНИМАНИЕ!</strong> В первую очередь рассматриваются вопросы, которые связаны с текстами Священного Писания, ведь более личные вопросы требуют знакомства с спрашивающим. Также старайтесь формулировать вопросы чётко, с толком. Если задаваемые вопросы затрагивают разные темы, желательно выделить только один или несколько однотипных, так как они могут касаться сложных и обширных тем, требующих глубоких ответов.</p>
-          <form id="questionForm" method="POST" data-provider="email">
-            <input type="hidden" name="_subject" value="Новый вопрос — Кэрэн Ор">
-            <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
-            <label for="questionName">Имя (необязательно)</label>
-            <input id="questionName" name="name" autocomplete="name" maxlength="100">
-            <label for="questionEmail">Ваша электронная почта</label>
-            <input id="questionEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com">
-            <label for="questionTextInput">Ваш вопрос</label>
-            <textarea id="questionTextInput" name="message" required rows="5" maxlength="6000"></textarea>
-            <p class="form-message">Адрес нужен для личного ответа и не публикуется. Пока настраивается новая служба отправки, можно отправить вопрос непосредственно по электронной почте. Не указывайте конфиденциальные сведения.</p>
-            <button type="submit" id="questionSubmit">Отправить вопрос по почте</button>
-            <button type="button" class="secondary" id="questionMailto">Открыть черновик письма</button>
-            <p id="formMessage" class="form-message" aria-live="polite"></p>
-          </form>
+          <div class="question-google">
+            <p class="form-message">Вопрос и email передаются через Google Формы. Адрес нужен для личного ответа и не публикуется. Не указывайте конфиденциальные сведения.</p>
+            <iframe title="Задать вопрос — Кэрэн Ор" src="https://docs.google.com/forms/d/e/1FAIpQLSc_BjViVsj89pOcZdolSoVEzNUWTcI8zlHDZqszuMtAWfRbDg/viewform?embedded=true" width="640" height="800" style="display:block;width:100%;height:850px;max-width:100%;border:0;border-radius:4px;background:#f3f5f6;margin-top:16px" loading="lazy" referrerpolicy="strict-origin-when-cross-origin">Загрузка формы…</iframe>
+            <p class="form-message">Если форма не загрузилась, <a href="https://docs.google.com/forms/d/e/1FAIpQLSc_BjViVsj89pOcZdolSoVEzNUWTcI8zlHDZqszuMtAWfRbDg/viewform" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline">откройте её в отдельной вкладке</a>.</p>
+          </div>
         </div>
       </section>
       <section class="section about-section" id="about">
