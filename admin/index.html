@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Кэрэн Ор — редактор сайта</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="admin.css">
+<link rel="icon" href="../assets/logo.webp">
+<script defer src="../content-model.js"></script>
+<script defer src="../site-content.js"></script>
+<script defer src="../references.js"></script>
+<script defer src="../video.js"></script>
+<script defer src="../content-renderer.js"></script>
+<script defer src="admin.js"></script>
+</head>
+<body class="admin-app">
+<header class="admin-header">
+  <a class="admin-brand" href="../"><img src="../assets/logo.webp" alt="" width="48" height="48"><span><strong lang="he">קרן אור</strong><small>Кэрэн Ор · редактор сайта</small></span></a>
+  <div class="admin-head-actions">
+    <span id="saveState" class="save-state" aria-live="polite">Загрузка…</span>
+    <a href="../" class="admin-button secondary" target="_blank" rel="noopener">Открыть сайт ↗</a>
+    <button id="publishSite" type="button">Опубликовать / обновить сайт</button>
+  </div>
+</header>
+<main class="admin-layout">
+  <aside class="admin-sidebar">
+    <nav class="admin-nav" aria-label="Разделы редактора">
+      <button id="navArticles" class="nav-item active" type="button" aria-pressed="true">Статьи</button>
+      <button id="navVideos" class="nav-item" type="button" aria-pressed="false">Видеозаписи</button>
+      <button id="navQuestions" class="nav-item" type="button" aria-pressed="false">Ответы на вопросы</button>
+    </nav>
+    <div class="sidebar-section">
+      <button id="newItem" class="new-item" type="button">+ Создать статью</button>
+      <label class="sr-only" for="searchItems">Поиск материалов</label><input id="searchItems" type="search" placeholder="Поиск по названию">
+      <div class="filter-tabs" role="group" aria-label="Фильтр">
+        <button data-filter="all" class="active" type="button" aria-pressed="true">Все</button>
+        <button data-filter="draft" type="button" aria-pressed="false">Черновики</button>
+        <button data-filter="published" type="button" aria-pressed="false">Для сайта</button>
+      </div>
+      <div class="item-list" id="itemList"></div>
+    </div>
+    <div class="backup-area">
+      <h2>Резервная копия</h2>
+      <button type="button" class="secondary" id="syncPublic">Сверить с опубликованным сайтом</button>
+      <button type="button" class="secondary" id="backupBtn">Скачать проект</button>
+      <button type="button" class="secondary" id="importBtn">Восстановить из файла</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <p>Черновики сохраняются только в этом браузере. Копия может содержать почту читателей — не загружай её в GitHub.</p>
+    </div>
+  </aside>
+  <section class="admin-work">
+    <div class="work-top">
+      <div><p class="work-kicker" id="workKicker">Статьи</p><h1 id="workTitle">Редактор статьи</h1></div>
+      <div class="work-actions">
+        <button id="saveBtn" class="secondary" type="button">Сохранить</button>
+        <button id="statusBtn" type="button">Включить в сайт</button>
+      </div>
+    </div>
+    <p class="editor-access-note">Редактор сохраняет изменения на этом устройстве. Публикация доступна только владельцу или участнику с правом записи в репозиторий GitHub. Никому не передавай файл резервной копии.</p>
+    <div id="workspaceMessage" class="workspace-message" role="status" hidden></div>
+    <section id="emptyEditor" class="empty-editor" hidden>
+      <h2>Нет материалов</h2><p>Создай первый материал или восстанови резервную копию.</p><button id="emptyCreate" type="button">Создать</button>
+    </section>
+    <div id="editorView">
+      <div class="editor-tabs" role="group" aria-label="Режим просмотра">
+        <button type="button" id="editTab" class="active" aria-pressed="true">Редактирование</button>
+        <button type="button" id="previewTab" aria-pressed="false">Предпросмотр</button>
+      </div>
+      <div id="editContent"></div>
+      <div id="previewContent" hidden></div>
+      <div class="editor-footer">
+        <button type="button" id="duplicateBtn" class="secondary">Создать копию</button>
+        <button type="button" id="deleteBtn" class="danger">Удалить материал</button>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="publishDialog">
+  <div class="dialog-head"><h2>Обновить содержимое сайта</h2><button id="closeDialog" type="button" class="secondary icon-button" aria-label="Закрыть">×</button></div>
+  <p id="publishCount"></p>
+  <p>На сайт попадут только материалы, отмеченные «Для сайта». Черновики останутся в редакторе.</p>
+  <div class="publish-method">
+    <h3>1. Скачать готовый файл</h3>
+    <p>Редактор сформирует только опубликованные материалы, без черновиков и адресов почты читателей.</p>
+    <button id="downloadSite" type="button">Скачать site-content.js</button>
+    <p id="folderSupport" class="small-status">Сначала проверим, не изменилась ли текущая версия сайта.</p>
+  </div>
+  <div class="publish-method">
+    <h3>2. Загрузить в GitHub</h3>
+    <p>Открой GitHub, перетащи туда скачанный файл <strong>site-content.js</strong> и нажми <strong>Commit changes</strong> в ветке main. Если имя файла отличается, переименуй его обратно в site-content.js.</p>
+    <a id="openUpload" class="admin-button secondary" href="https://github.com/KerenOr5787/webdite/upload/main" target="_blank" rel="noopener noreferrer">Открыть загрузку GitHub ↗</a>
+  </div>
+  <p id="publishResult" role="status" class="small-status"></p>
+  <p class="small-status">После сохранения в GitHub подожди, пока завершится обновление GitHub Pages. Редактор не запрашивает пароль и не хранит токены.</p>
+</dialog>
+</body>
+</html>
