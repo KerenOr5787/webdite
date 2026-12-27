@@ -2,24 +2,6 @@ window.KEREN_CONTENT = {
   "schema": 1,
   "articles": [
     {
-      "id": "a-bd62abe5-9cfe-4180-8246-daed85620ffc",
-      "status": "published",
-      "title": "отттттттттттттттттал",
-      "author": "отцоуивыи",
-      "category": "",
-      "summary": "",
-      "date": "",
-      "cover": null,
-      "blocks": [
-        {
-          "id": "a-e9b1f640-af2f-446c-815e-2584e31e653a",
-          "type": "text",
-          "text": "фымаиврцу**ывыпы**"
-        }
-      ],
-      "updated": "2026-12-27T23:28:54.877Z"
-    },
-    {
       "id": "fine-tuning",
       "status": "published",
       "title": "Точная настройка",
@@ -248,14 +230,14 @@ window.KEREN_CONTENT = {
       "updated": ""
     }
   ],
-  "videos": [
+  "videos": [],
+  "questions": [
     {
-      "id": "a-3c423e89-bc83-47a5-84d2-b035e2374f6c",
-      "title": "Шуман. ",
-      "description": "",
-      "youtubeId": "fu1MhPFKcRg",
+      "id": "a-8be6a52f-093d-4555-b68b-17ef2ddb7193",
+      "title": "РИРВИМРВИРМИВРМИВИОИМЦЛИВМЩЦШРИЩИ",
+      "answer": "КЕВМПНГГРЩМСПНШМНЕАСГНРНГПЛ",
+      "author": "Паввел",
       "status": "published"
     }
-  ],
-  "questions": []
+  ]
 };
