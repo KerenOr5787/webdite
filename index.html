@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ru" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="קרן אור — Кэрэн Ор · Луч Света — статьи, ответы и еврейский календарь.">
+  <title>קרן אור — Кэрэн Ор · Луч Света</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="assets/logo.webp" type="image/webp">
+  <script defer src="translations.js"></script>
+  <script defer src="calendar.js"></script>
+  <script defer src="content-model.js"></script>
+  <script defer src="site-content.js"></script>
+  <script defer src="references.js"></script>
+  <script defer src="video.js"></script>
+  <script defer src="content-renderer.js"></script>
+  <script defer src="assets/journals/catalog.js"></script>
+  <script defer src="journals.js"></script>
+  <script defer src="scriptures/catalog.js"></script>
+  <script defer src="corpus.js"></script>
+  <script defer src="assets/atlas/catalog.js"></script>
+  <script defer src="asset-packs.js"></script>
+  <script defer src="atlas.js"></script>
+  <script defer src="bible.js"></script>
+  <script defer src="quiz.js"></script>
+  <script defer src="search.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-main">
+      <a class="brand" href="#home" aria-label="קרן אור — Кэрэн Ор · Луч Света">
+        <img class="logo" src="assets/logo.webp" alt="" width="84" height="84">
+        <span class="brand-name"><strong lang="he" dir="rtl">קרן אור</strong><small>Кэрэн Ор <span>·</span> Луч Света</small></span>
+      </a>
+      <div class="header-tools">
+        <form class="site-search" id="siteSearchForm" role="search"><label class="sr-only" for="siteSearch">Поиск на сайте</label><input id="siteSearch" type="search" placeholder="Поиск на сайте" maxlength="160" required><button type="submit">Найти</button></form>
+        <a class="social youtube" href="https://youtube.com/@truefoundationoffaith?si=hH77XgkOt1Vk4Utz" target="_blank" rel="noopener noreferrer">YouTube</a>
+        <a class="social telegram" href="https://telegram.me/+1RLTh_zvhz02Y2My" target="_blank" rel="noopener noreferrer">Telegram</a>
+      </div>
+    </div>
+    <nav id="mainNav" aria-label="Navigation">
+      <a href="#home">Главная</a><a href="#questions">Ответы на вопросы</a><a href="#articles">Статьи</a><a href="#journals">Журналы</a><a href="#scriptures">Писания</a><a href="#videos">Видеозаписи</a><a href="#quiz">Библейская викторина</a><a href="#calendar">Календарь</a>
+    </nav>
+  </header>
+  <noscript><p class="browser-notice">Для работы сайта нужен JavaScript. Откройте страницу в полноценном браузере, а не в предпросмотре ZIP или файлов.</p></noscript>
+  <main class="page-layout" id="layout">
+    <div class="main-column">
+      <div id="home"></div>
+      <section class="section" id="questions" hidden>
+        <h1>Ответы на вопросы</h1>
+        <div id="publishedQuestions"></div>
+        <div class="ask-band" id="questionPanel">
+          <h2>Задать вопрос</h2>
+          <p>Есть вопросы? Напишите их здесь.</p>
+          <p><strong>ВНИМАНИЕ!</strong> В первую очередь рассматриваются вопросы, которые связаны с текстами Священного Писания, ведь более личные вопросы требуют знакомства с спрашивающим. Также старайтесь формулировать вопросы чётко, с толком. Если задаваемые вопросы затрагивают разные темы, желательно выделить только один или несколько однотипных, так как они могут касаться сложных и обширных тем, требующих глубоких ответов.</p>
+          <form id="questionForm" action="https://formsubmit.co/kerenor5787@gmail.com" method="POST" target="_blank">
+            <input type="hidden" name="_subject" value="Новый вопрос — Кэрэн Ор">
+            <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+            <label for="questionName">Имя (необязательно)</label>
+            <input id="questionName" name="name" autocomplete="name" maxlength="100">
+            <label for="questionEmail">Ваша электронная почта</label>
+            <input id="questionEmail" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@example.com">
+            <label for="questionTextInput">Ваш вопрос</label>
+            <textarea id="questionTextInput" name="message" required rows="5" maxlength="6000"></textarea>
+            <p class="form-message">Адрес нужен для личного ответа и не публикуется. Форма передаёт данные через FormSubmit. Не указывайте конфиденциальные сведения.</p>
+            <button type="submit">Отправить вопрос</button>
+            <button type="button" class="secondary" id="questionMailto">Открыть черновик письма</button>
+            <p id="formMessage" class="form-message" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+      <section class="section about-section" id="about">
+        <p class="meta">О проекте</p>
+        <h2>Страсти по Писанию</h2>
+        <div class="about-copy" id="aboutCopy"></div>
+      </section>
+      <section class="section" id="articles" hidden>
+        <h2 data-i18n="articlesTitle">Статьи</h2>
+        
+        <div class="article-list" id="articleList"></div>
+      </section>
+      <section class="section" id="journals" hidden>
+        <h1>Архив журнала</h1>
+        <div id="journalList" class="journal-list"></div>
+        <div id="journalReader" hidden>
+          <a class="reader-back" href="#journals">← Все выпуски</a>
+          <h2 id="journalTitle"></h2>
+          <div class="journal-tools">
+            <button id="journalPrev" class="secondary" type="button" aria-label="Предыдущая страница">‹</button>
+            <label for="journalPage">Страница <select id="journalPage"></select></label>
+            <button id="journalNext" class="secondary" type="button" aria-label="Следующая страница">›</button>
+            <div class="journal-zoom" aria-label="Масштаб страницы">
+              <button id="journalZoomOut" class="secondary" type="button" aria-label="Уменьшить страницу">−</button>
+              <button id="journalZoomReset" class="secondary" type="button">По ширине</button>
+              <button id="journalZoomIn" class="secondary" type="button" aria-label="Увеличить страницу">+</button>
+            </div>
+          </div>
+          <p id="journalHint" class="status" role="status"></p>
+          <div id="journalViewport" class="journal-viewport" tabindex="0" aria-label="Просмотр страницы журнала"><img id="journalImage" alt=""></div>
+          <div class="journal-bottom"><button id="journalBottomPrev" class="secondary" type="button">← Назад</button><span id="journalCounter"></span><button id="journalBottomNext" class="secondary" type="button">Далее →</button></div>
+          <div class="journal-actions"><a id="journalDownload" class="action-link" download>Скачать PDF</a><a id="journalPdf" class="plain-link" target="_blank" rel="noopener">Открыть PDF</a></div>
+        </div>
+      </section>
+      <section class="section" id="videos" hidden>
+        <h2>Видеозаписи</h2>
+        <div id="publishedVideos" class="published-videos"></div>
+        <p>Видеоматериалы проекта на YouTube.</p>
+        <div class="video-actions">
+          <a class="action-link" href="https://youtube.com/@truefoundationoffaith/videos" target="_blank" rel="noopener noreferrer">Смотреть видео на канале</a>
+          <a href="https://telegram.me/+1RLTh_zvhz02Y2My" target="_blank" rel="noopener noreferrer">Telegram</a>
+        </div>
+        <form id="videoForm" class="video-form">
+          <label for="videoUrl">Открыть видео с YouTube</label>
+          <div class="field-row"><input type="url" id="videoUrl" placeholder="Ссылка на видео" required><button type="submit">Открыть</button></div>
+          <p class="status" id="videoStatus" aria-live="polite"></p>
+        </form>
+        <div id="videoPlayer" class="video-player" hidden></div>
+      </section>
+      <section class="section article-reader" id="articleReader" hidden>
+        <a href="#articles" class="reader-back">← К статьям</a>
+        <div id="articleBody"></div>
+      </section>
+      <section class="section" id="bible" hidden>
+        <h1>Писания</h1>
+        <div class="scripture-tabs" aria-label="Режим чтения">
+          <button id="readerTab" type="button" class="secondary active" aria-pressed="true">Чтение</button>
+          <button id="concordanceTab" type="button" class="secondary" aria-pressed="false">Симфония</button>
+          <button id="atlasTab" type="button" class="secondary" aria-pressed="false">Атлас</button>
+        </div>
+        <div id="scriptureReader">
+          <p class="bible-intro">Выберите книгу, главу и издания. Наведите курсор на слово на иврите или греческом, чтобы увидеть словарную справку; на телефоне нажмите на него.</p>
+          <div class="bible-controls">
+            <div class="bible-selectors">
+              <label>Книга <select id="bibleBook"></select></label>
+              <label>Глава <select id="bibleChapter"></select></label>
+              <div class="bible-pager"><button type="button" id="biblePrev" class="secondary" aria-label="Предыдущая глава">‹</button><button type="button" id="bibleNext" class="secondary" aria-label="Следующая глава">›</button></div>
+            </div>
+            <fieldset id="bibleEditions"><legend>Издания</legend></fieldset>
+          </div>
+          <div class="bible-view-tools">
+            <div class="text-size-tools" aria-label="Размер текста Писаний">
+              <span>Размер текста</span><button type="button" class="secondary" id="bibleSmaller" aria-label="Уменьшить текст">А−</button><button type="button" class="secondary" id="bibleSizeReset" aria-label="Вернуть обычный размер"><span id="bibleSizeLabel">100%</span></button><button type="button" class="secondary" id="bibleLarger" aria-label="Увеличить текст">А+</button>
+            </div>
+            <label class="reading-mode">Вид <select id="bibleViewMode"><option value="columns">Параллельные столбцы</option><option value="stacked">Стих за стихом</option></select></label>
+          </div>
+          <div id="bibleStatus" class="status bible-status" role="status"></div>
+          <p class="bible-scroll-hint">Один стих — одна строка. На узком экране пролистайте таблицу вбок или выберите «Стих за стихом».</p>
+          <div id="bibleText" class="bible-grid" aria-live="polite" tabindex="0" aria-label="Сравнение переводов"></div>
+          <div id="wordDetail" class="word-detail" hidden tabindex="-1"></div>
+        </div>
+        <div id="concordancePanel" hidden>
+          <h2>Библейская симфония</h2>
+          <p>Найдите все употребления слова или выражения в выбранном издании.</p>
+          <form id="concordanceForm" class="concordance-form">
+            <label>Издание <select id="concordanceEdition"></select></label>
+            <label>Книга <select id="concordanceBook"></select></label>
+            <label>Тип совпадения <select id="concordanceMode"><option value="exact">Точное слово или фраза</option><option value="prefix">По началу слова</option><option value="all">Все указанные слова</option></select></label>
+            <label class="concordance-query">Слово или выражение <input id="concordanceQuery" type="search" maxlength="160" required></label><button type="submit">Найти в Писаниях</button>
+          </form>
+          <p id="concordanceCount" class="status" aria-live="polite"></p>
+          <div id="concordanceResults"></div>
+          <div id="concordancePager" class="concordance-pager" hidden><button id="concordancePrev" class="secondary">Назад</button><span id="concordancePage"></span><button id="concordanceNext" class="secondary">Далее</button></div>
+        </div>
+        <div id="atlasPanel" hidden>
+          <h2>Библейский атлас</h2>
+          <p>Исторические карты библейских земель, путешествий и городов.</p>
+          <div class="atlas-controls"><label>Карта <select id="atlasMap"></select></label><div class="text-size-tools" aria-label="Масштаб карты"><button id="atlasMinus" type="button" class="secondary">−</button><button id="atlasReset" type="button" class="secondary">По ширине</button><button id="atlasPlus" type="button" class="secondary">+</button></div></div>
+          <h3 id="atlasTitle"></h3>
+          <div class="atlas-viewport" id="atlasViewport" tabindex="0" aria-label="Просмотр карты"><img id="atlasImage" alt=""></div>
+          <p id="atlasCaption" class="status"></p>
+          <p><a id="atlasDownload" href="assets/atlas/maccoun-1912.pdf" download>Скачать полный атлас (PDF)</a> · <a href="https://commons.wikimedia.org/wiki/File:Bible_atlas_(non-sectarian)_-_physical-historical_(IA_bibleatlasnonsec00macc).pdf" target="_blank" rel="noopener noreferrer">Источник</a></p>
+          <p class="status">Townsend MacCoun, The Bible Atlas, 1912. Оригинальные карты на английском языке; историческое издание, а не современный археологический справочник.</p>
+        </div>
+        <details class="bible-note"><summary>Источники и нумерация стихов</summary>
+          <p>Полные тексты четырёх изданий хранятся в файлах сайта. Нумерация глав и стихов в разных традициях может различаться; сравниваются номера по источнику. Морфология и словарные значения справочные. Подробно: <a href="scriptures/ATTRIBUTION.md">источники и лицензии</a>.</p>
+        </details>
+      </section>
+      <section class="section" id="quiz" hidden><h1>Библейская викторина</h1><div id="quizApp"></div></section>
+      <section class="section" id="search" hidden><h1 id="siteSearchTitle">Поиск на сайте</h1><p id="siteSearchStatus" class="status" aria-live="polite"></p><div id="siteSearchResults"></div></section>
+    </div>
+    <div id="resizeHandle" class="resize-handle" role="separator" tabindex="0" aria-orientation="vertical" aria-valuemin="340" aria-valuemax="580" aria-valuenow="410" aria-label="Ширина календаря"></div>
+    <aside class="calendar-sidebar" id="calendar">
+      <h2 data-i18n="calendarTitle">Календарь</h2>
+      <section class="holiday-box calendar-box">
+        <h3>Ближайший большой праздник</h3>
+        <div id="nextHoliday"></div>
+        <div id="minorHoliday"></div>
+        <p class="status">Отсчёт до первого дневного дня. Праздники начинаются вечером накануне; большинство малых постов — на рассвете.</p>
+      </section>
+      <section class="calendar-box location-box">
+        <h3 data-i18n="myCity">Мой город</h3>
+        <form id="cityForm" class="city-search">
+          <label for="citySearch" class="sr-only" data-i18n="citySearch">Найти город</label>
+          <div class="field-row"><input id="citySearch" autocomplete="off" required minlength="2" placeholder="Название города"><button type="submit" data-i18n="search">Найти</button></div>
+        </form>
+        <div id="cityResults" class="city-results" hidden></div>
+        <div class="location-current"><strong id="cityName"></strong><small id="zoneName"></small></div>
+        <button id="locateButton" class="secondary" type="button" data-i18n="locateMe">Определить моё местоположение</button>
+        <p id="locationStatus" class="status" aria-live="polite"></p>
+        <label for="regionSelect" data-i18n="calendarRegion">Календарная традиция</label>
+        <select id="regionSelect"><option value="il" data-i18n="israel">Израиль</option><option value="diaspora" data-i18n="diaspora" selected>Диаспора</option></select>
+      </section>
+      <section class="calendar-box shabbat-box" aria-labelledby="shabbatHeading">
+        <h3 id="shabbatHeading" data-i18n="nextShabbat">Время зажигания шаббатных свечей</h3>
+        <div id="shabbatDate" class="muted"></div>
+        <div class="time-grid">
+          <div><span data-i18n="candleLighting">Зажигание свечей</span><strong id="candleTime" dir="ltr">—</strong></div>
+          <div><span data-i18n="havdalah">Окончание шаббата</span><strong id="endTime" dir="ltr">—</strong></div>
+        </div>
+        <details class="calendar-settings"><summary data-i18n="timeSettings">Настройки времени</summary>
+        <label for="candleSelect" data-i18n="candleCustom">Свечи до заката</label>
+        <select id="candleSelect"><option value="auto" data-i18n="automatic">По городу (автоматически)</option><option value="18">18 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option></select>
+        <label for="endSelect" data-i18n="calculationMethod">Метод окончания шаббата</label>
+        <select id="endSelect"><option value="stars" data-i18n="stars">Выход звёзд (8,5°)</option><option value="42">42 min</option><option value="50">50 min</option><option value="72" data-i18n="rabbeinu">Рабейну Там (72 мин)</option></select>
+        </details>
+        <p id="timeStatus" class="status" aria-live="polite"></p>
+      </section>
+      <section class="calendar-box month-box">
+        <div class="month-controls"><button type="button" id="prevMonth" class="secondary" aria-label="Previous month">‹</button><h3 id="monthTitle"></h3><button type="button" id="nextMonth" class="secondary" aria-label="Next month">›</button></div>
+        <div class="hebrew-range" id="hebrewRange"></div>
+        <button type="button" id="todayButton" class="secondary today-button" data-i18n="today">Сегодня</button>
+        <div id="calendarGrid" class="calendar-grid" aria-label="Calendar"></div>
+        <p class="legend"><span class="legend-month"></span><span data-i18n="newMonth">Начало еврейского месяца</span> <span class="legend-holiday"></span><span data-i18n="holidayDay">Праздник или памятный день</span></p>
+        <div id="dayDetails" class="day-details" aria-live="polite"></div>
+      </section>
+      <p class="data-credit"><span data-i18n="calendarNote">Еврейские даты указаны для светлого времени суток (меняются с наступлением вечера). Время шаббата — расчёт Hebcal; сверяйтесь с местным обычаем.</span> <a href="https://www.hebcal.com/" target="_blank" rel="noopener noreferrer">Hebcal</a> · <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> / <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a></p>
+    </aside>
+  </main>
+  <footer>
+    <div class="footer-socials" aria-label="Каналы проекта">
+      <a href="https://youtube.com/@truefoundationoffaith?si=hH77XgkOt1Vk4Utz" target="_blank" rel="noopener noreferrer" class="qr-link"><img src="assets/qr-youtube.webp" alt="QR-код YouTube" loading="lazy" width="132" height="132"><span>YouTube</span></a>
+      <a href="https://telegram.me/+1RLTh_zvhz02Y2My" target="_blank" rel="noopener noreferrer" class="qr-link"><img src="assets/qr-telegram.webp" alt="QR-код Telegram" loading="lazy" width="132" height="132"><span>Telegram</span></a>
+    </div>
+    <span lang="he" dir="rtl">קרן אור</span> <span data-i18n="copyright">© קרן אור · Все права защищены</span><a href="#home" data-i18n="backTop">Наверх ↑</a></footer>
+</body>
+</html>

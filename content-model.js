@@ -1,0 +1,65 @@
+/* Keren Or — shared, validated content format. No executable editor content. */
+(function(root,factory){const model=factory();if(typeof module==='object'&&module.exports)module.exports=model;else root.KerenContent=model;})(typeof globalThis!=='undefined'?globalThis:this,()=>{
+'use strict';
+const TYPES=['text','heading','quote','image','gallery','list','note'];
+const EMPTY={schema:1,articles:[],videos:[],questions:[]};
+const string=(v,n=500000)=>typeof v==='string'?v.slice(0,n):'';
+const copy=v=>JSON.parse(JSON.stringify(v));
+function validDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return false;const d=new Date(v+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}
+function uid(){return 'a-'+(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));}
+function id(v){return /^[a-zA-Z0-9_-]{1,120}$/.test(v||'')?v:uid();}
+function imageSrc(v){
+ const s=string(v,28000000);
+ // Only bundled image assets or common raster data URLs. No script or remote tracking URLs.
+ return /^assets\/[a-zA-Z0-9_./-]+\.(?:jpe?g|png|webp|gif|avif)$/i.test(s)&&!s.split('/').includes('..')||/^data:image\/(jpeg|png|webp|gif|avif);base64,[a-zA-Z0-9+/=]+$/i.test(s)?s:'';
+}
+function image(v){if(!v||!imageSrc(v.src))return null;return {src:imageSrc(v.src),alt:string(v.alt,2000),caption:string(v.caption,2000)};}
+function block(v){
+ if(!v||!TYPES.includes(v.type))throw Error('Неизвестный тип блока.');
+ const b={id:id(v.id),type:v.type};
+ if(v.type==='image')return {...b,...(image(v)||{src:'',alt:string(v.alt,2000),caption:string(v.caption,2000)}),width:['small','medium','large','full'].includes(v.width)?v.width:'large',align:['left','center','right'].includes(v.align)?v.align:'center'};
+ if(v.type==='gallery')return {...b,images:(Array.isArray(v.images)?v.images:[]).map(image).filter(Boolean)};
+ if(v.type==='quote')return {...b,text:string(v.text),attribution:string(v.attribution,2000)};
+ if(v.type==='list')return {...b,text:string(v.text),ordered:!!v.ordered};
+ return {...b,text:string(v.text)};
+}
+function article(v){
+ if(!v||!Array.isArray(v.blocks))throw Error('Повреждена статья.');
+ const blocks=v.blocks.map(block),seen=new Set();
+ for(const b of blocks){if(seen.has(b.id))b.id=uid();seen.add(b.id);}
+ return {id:id(v.id),status:v.status==='published'?'published':'draft',title:string(v.title,400),author:string(v.author,250),category:string(v.category,250),summary:string(v.summary,2000),date:validDate(v.date)?v.date:'',cover:image(v.cover),blocks,updated:string(v.updated,50)};
+}
+function videoId(value){
+ if(/^[a-zA-Z0-9_-]{11}$/.test(value||''))return value;
+ try{const url=new URL(value);let valueId;if(url.protocol!=='https:'&&url.protocol!=='http:')return '';
+ if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(url.hostname))valueId=url.searchParams.get('v')||url.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]+)/)?.[1];
+ else if(url.hostname==='youtu.be')valueId=url.pathname.split('/')[1];
+ return /^[a-zA-Z0-9_-]{11}$/.test(valueId||'')?valueId:'';
+ }catch{return '';}
+}
+function video(v){return {id:id(v.id),title:string(v.title,300),description:string(v.description,2000),youtubeId:videoId(v.youtubeId),status:v.status==='published'?'published':'draft'};}
+function question(v){return {id:id(v.id),title:string(v.title,600),answer:string(v.answer,500000),author:string(v.author,250),email:string(v.email,254),replied:!!v.replied,status:v.status==='published'?'published':'draft'};}
+function validateQuestion(v){if(!v.title.trim())return 'Введи вопрос.';if(!v.answer.trim())return 'Введи ответ.';if(v.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))return 'Проверь почту читателя.';if(v.email&&!v.replied)return 'Сначала отправь личный ответ по почте и отметь отправку.';return '';}
+function normalize(v){
+ if(!v||v.schema!==1||!Array.isArray(v.articles)||!Array.isArray(v.videos??[])||!Array.isArray(v.questions??[]))throw Error('Файл не является проектом Кэрэн Ор.');
+ const articles=v.articles.map(article),videos=(v.videos??[]).map(video),questions=(v.questions??[]).map(question);
+ const seen=new Set();for(const a of [...articles,...videos,...questions]){if(seen.has(a.id))throw Error('В проекте повторяются идентификаторы.');seen.add(a.id);}
+ return {schema:1,articles,videos,questions};
+}
+function meaningful(b){return b.type==='image'?!!imageSrc(b.src):b.type==='gallery'?b.images.some(i=>imageSrc(i.src)):!!b.text?.trim();}
+function validateArticle(a){if(!a.title.trim())return 'Введи заголовок статьи.';if(!a.blocks.some(meaningful))return 'Добавь хотя бы один текстовый блок или фотографию.';return '';}
+function validateVideo(v){if(!v.title.trim())return 'Введи название видео.';if(!videoId(v.youtubeId))return 'Введи корректную ссылку YouTube.';return '';}
+function publicData(v){
+ const p=normalize(v);
+ const bad=p.articles.find(a=>a.status==='published'&&validateArticle(a));if(bad)throw Error('Статья «'+(bad.title||'Без названия')+'»: '+validateArticle(bad));
+ const badVideo=p.videos.find(v=>v.status==='published'&&validateVideo(v));if(badVideo)throw Error('Видео «'+(badVideo.title||'Без названия')+'»: '+validateVideo(badVideo));
+ const badQuestion=p.questions.find(q=>q.status==='published'&&validateQuestion(q));if(badQuestion)throw Error('Ответ на вопрос «'+(badQuestion.title||'Без названия')+'»: '+validateQuestion(badQuestion));
+ return {schema:1,articles:p.articles.filter(a=>a.status==='published').map(a=>({...a,blocks:a.blocks.filter(meaningful)})),videos:p.videos.filter(v=>v.status==='published'),questions:p.questions.filter(q=>q.status==='published').map(({email,replied,...q})=>q)};
+}
+function serialize(v){return 'window.KEREN_CONTENT = '+JSON.stringify(publicData(v),null,2).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')+';\n';}
+function newArticle(){return article({id:uid(),status:'draft',title:'',author:'',category:'',summary:'',date:'',cover:null,blocks:[{id:uid(),type:'text',text:''}]});}
+function newBlock(type){return block({id:uid(),type,text:'',images:[],width:'large',align:'center'});}
+function summary(a){return a.summary.trim()||((a.blocks.find(b=>b.type==='text'&&b.text.trim())?.text||'').replace(/\s+/g,' ').slice(0,240)+(a.blocks.find(b=>b.type==='text'&&b.text.trim())?.text.length>240?'…':''));}
+function duplicate(a){const out=copy(a);out.id=uid();out.title=(out.title||'Без названия')+' — копия';out.status='draft';out.blocks.forEach(b=>b.id=uid());return out;}
+return {TYPES,EMPTY,uid,copy,imageSrc,image,article,block,normalize,meaningful,validateArticle,validateVideo,validateQuestion,publicData,serialize,newArticle,newBlock,videoId,summary,duplicate};
+});
