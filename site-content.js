@@ -230,5 +230,14 @@ window.KEREN_CONTENT = {
       "updated": ""
     }
   ],
-  "videos": []
+  "videos": [
+    {
+      "id": "a-3c423e89-bc83-47a5-84d2-b035e2374f6c",
+      "title": "Шуман. ",
+      "description": "",
+      "youtubeId": "fu1MhPFKcRg",
+      "status": "published"
+    }
+  ],
+  "questions": []
 };
