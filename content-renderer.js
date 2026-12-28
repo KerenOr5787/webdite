@@ -4,8 +4,31 @@
 const M=window.KerenContent;
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
 function safeLink(url){try{const u=new URL(url);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch{return '';}}
+// Keep a Hebrew phrase and its vowel/cantillation marks together, without
+// changing the stored text or the direction of the surrounding Russian prose.
+const hebrewLetter=/[\u05D0-\u05EA\u05EF-\u05F2\uFB1D-\uFB4F]/u;
+const hebrewRun=/[\u05D0-\u05EA\u05EF-\u05F2\uFB1D-\uFB4F][\u0591-\u05F4\uFB1D-\uFB4F]*(?:[ \u00A0\u202F]+[\u05D0-\u05EA\u05EF-\u05F2\uFB1D-\uFB4F][\u0591-\u05F4\uFB1D-\uFB4F]*)*/gu;
+function hebrewText(parent,txt){
+ let at=0;
+ for(const m of txt.matchAll(hebrewRun)){
+  if(m.index>at)parent.append(document.createTextNode(txt.slice(at,m.index)));
+  const phrase=el('bdi','inline-hebrew',m[0]);phrase.lang='he';phrase.dir='rtl';parent.append(phrase);
+  at=m.index+m[0].length;
+ }
+ if(at<txt.length)parent.append(document.createTextNode(txt.slice(at)));
+}
 function linkedText(parent,txt){
- const append=(part)=>{if(window.KerenGeo)window.KerenGeo.append(parent,part,'',txt);else parent.append(document.createTextNode(part));};
+ const append=(part)=>{
+  if(!window.KerenGeo){hebrewText(parent,part);return;}
+  if(!hebrewLetter.test(part)){window.KerenGeo.append(parent,part,'',txt);return;}
+  // Decorate text nodes only, leaving geographic hyperlinks in place.
+  const fragment=document.createDocumentFragment();
+  window.KerenGeo.append(fragment,part,'',txt);
+  const walker=document.createTreeWalker(fragment,NodeFilter.SHOW_TEXT),matches=[];
+  let node;while((node=walker.nextNode()))if(hebrewLetter.test(node.nodeValue))matches.push(node);
+  for(const n of matches){const replacement=document.createDocumentFragment();hebrewText(replacement,n.nodeValue);n.replaceWith(replacement);}
+  parent.append(fragment);
+ };
  const refs=window.KerenRefs?.find(txt)||[];let at=0;
  for(const r of refs){append(txt.slice(at,r.start));const a=el('a','scripture-ref',r.label);const admin=typeof location!=='undefined'&&location.pathname?.endsWith('/admin.html');a.href=(admin?'../site/index.html':'')+window.KerenRefs.href(r);if(admin){a.target='_blank';a.rel='noopener';}parent.append(a);at=r.end;}append(txt.slice(at));
 }
@@ -28,7 +51,7 @@ function inline(parent,txt,notes){
   linked(parent,txt.slice(at,m.index),notes);
   if(m[1]){const e=el('strong');linked(e,m[1],notes);parent.append(e);}
   else if(m[2]){const e=el('em');linked(e,m[2],notes);parent.append(e);}
-  else{const href=safeLink(m[4]);if(href){const a=el('a','',m[3]);a.href=href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);}else parent.append(document.createTextNode(m[0]));}
+  else{const href=safeLink(m[4]);if(href){const a=el('a');hebrewText(a,m[3]);a.href=href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);}else parent.append(document.createTextNode(m[0]));}
   at=m.index+m[0].length;
  }
  linked(parent,String(txt||'').slice(at),notes);

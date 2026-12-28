@@ -657,3 +657,10 @@ footer{background:#fff;border-top:1px solid #dcd8ce}
 @media(max-width:680px){
  .magazine-copy>.content-image[data-wrap="true"][data-align]{float:none;max-width:100%;margin:1.2em auto}
 }
+
+/* The site's existing Hebrew serif in mixed-language editorial text. */
+.inline-hebrew{
+ font-family:"Hebrew Serif",serif;font-size:1.26em;font-weight:700;
+ font-style:normal;line-height:1.4;color:inherit;letter-spacing:normal;
+ direction:rtl;unicode-bidi:isolate;
+}
