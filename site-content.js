@@ -230,7 +230,43 @@ window.KEREN_CONTENT = {
       "updated": ""
     }
   ],
-  "videos": [],
+  "videos": [
+    {
+      "id": "a-f6e646af-39c9-49e4-b124-868d85aad702",
+      "title": "Лешгорн",
+      "description": "имцимцмцушмтьщцьщзмьзцьм",
+      "youtubeId": "mHKO19oIEk0",
+      "status": "published"
+    },
+    {
+      "id": "a-29adcd36-2751-4779-bbb4-978b020f4ecc",
+      "title": "Шуман",
+      "description": "ммнимгицумтшоцутмьцущлмьцбм",
+      "youtubeId": "fu1MhPFKcRg",
+      "status": "published"
+    },
+    {
+      "id": "a-5ea965dc-2943-462e-a87e-35edc3776416",
+      "title": "Черни",
+      "description": "ыучквсеампнигртощшьлбзд",
+      "youtubeId": "7eOgbzuydjo",
+      "status": "published"
+    },
+    {
+      "id": "a-23039af8-eeb9-4cdb-8b52-39490be2ab83",
+      "title": "Скуратовский",
+      "description": "игшумшгтымштвшмтшмтштщомтшыом",
+      "youtubeId": "HIxeJYmQyTY",
+      "status": "published"
+    },
+    {
+      "id": "a-d037dfc9-1d8b-4786-93da-5df0b9a9ffea",
+      "title": "Шуман",
+      "description": "црируц о уцмрцу мцум",
+      "youtubeId": "_yo_dZP2pAk",
+      "status": "published"
+    }
+  ],
   "questions": [
     {
       "id": "a-7bf77f09-ed8a-4d8a-b088-37933d4ddf94",
