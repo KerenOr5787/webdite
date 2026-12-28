@@ -184,17 +184,22 @@ window.addEventListener('resize',()=>resize(preferredWidth,false));
 const model=window.KerenContent,render=window.KerenRender;
 let content=model.EMPTY,contentSignature='';
 const QUESTIONS_PER_PAGE=6;
-function questionsPage(params){const total=Math.max(1,Math.ceil((content.questions||[]).length/QUESTIONS_PER_PAGE));return Math.max(1,Math.min(total,parseInt(params.get('page')||'1',10)||1));}
+function questionsPage(params){
+ const total=Math.max(2,Math.ceil((content.questions||[]).length/QUESTIONS_PER_PAGE));
+ return Math.max(2,Math.min(total,parseInt(params.get('page')||'2',10)||2));
+}
 function questionsHref(page){return '#questions'+(page>1?'?page='+page:'');}
 function renderQuestionList(params=new URLSearchParams(location.hash.split('?')[1]||'')){
- const all=content.questions||[],page=questionsPage(params),pages=Math.max(1,Math.ceil(all.length/QUESTIONS_PER_PAGE)),grid=$('publishedQuestions'),pager=$('questionPager');
- grid.replaceChildren();pager.replaceChildren();
+ const all=content.questions||[],page=questionsPage(params),pages=Math.max(1,Math.ceil(all.length/QUESTIONS_PER_PAGE)),grid=$('publishedQuestions'),archive=$('questionArchive'),archiveGrid=$('archivedQuestions'),pager=$('questionPager');
+ grid.replaceChildren();archiveGrid.replaceChildren();pager.replaceChildren();
  if(!all.length)grid.append(make('p','muted question-empty','Опубликованных ответов пока нет.'));
- else for(const q of all.slice((page-1)*QUESTIONS_PER_PAGE,page*QUESTIONS_PER_PAGE))grid.append(render.questionCard(q));
- pager.hidden=pages<=1;
- if(pages>1){
-  if(page>1){const prev=make('a','question-page-link','← Предыдущие');prev.href=questionsHref(page-1);pager.append(prev);}
-  pager.append(make('span','question-page-count','Страница '+page+' из '+pages));
+ else for(const q of all.slice(0,QUESTIONS_PER_PAGE))grid.append(render.questionCard(q));
+ archive.hidden=all.length<=QUESTIONS_PER_PAGE;
+ if(!archive.hidden)for(const q of all.slice((page-1)*QUESTIONS_PER_PAGE,page*QUESTIONS_PER_PAGE))archiveGrid.append(render.questionCard(q));
+ pager.hidden=pages<=2;
+ if(pages>2){
+  if(page>2){const prev=make('a','question-page-link','← Предыдущие');prev.href=questionsHref(page-1);pager.append(prev);}
+  pager.append(make('span','question-page-count','Страница '+(page-1)+' из '+(pages-1)));
   if(page<pages){const next=make('a','question-page-link','Следующие →');next.href=questionsHref(page+1);pager.append(next);}
  }
 }
@@ -262,7 +267,7 @@ function syncArticleRoute(){
  const pageTitle=article?.title||answer?.title||label;
  document.title=pageTitle?pageTitle+' — קרן אור':'קרן אור — Кэрэн Ор · Луч Света';
  document.querySelectorAll('#mainNav a').forEach(a=>{if(a.hash==='#'+navRoute)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- requestAnimationFrame(()=>{const target=route==='about'?$('about'):answerRoute?$('questionReader'):route==='questions'?$('questions'):articleRoute?$('articleReader'):route==='scriptures'?$('bible'):home?$('home'):$(route);if(window.innerWidth<=850&&route!=='about'&&route!=='questions'){window.scrollTo(0,0);}else target?.scrollIntoView({block:'start',behavior:'auto'});if(route==='videos'&&params.get('video'))document.getElementById('video-'+params.get('video'))?.scrollIntoView({block:'center'});});
+ requestAnimationFrame(()=>{const target=route==='about'?$('about'):answerRoute?$('questionReader'):route==='questions'?(params.has('page')&&!$('questionArchive').hidden?$('questionArchive'):$('questions')):articleRoute?$('articleReader'):route==='scriptures'?$('bible'):home?$('home'):$(route);if(window.innerWidth<=850&&route!=='about'&&route!=='questions'){window.scrollTo(0,0);}else target?.scrollIntoView({block:'start',behavior:'auto'});if(route==='videos'&&params.get('video'))document.getElementById('video-'+params.get('video'))?.scrollIntoView({block:'center'});});
 }
 window.addEventListener('hashchange',syncArticleRoute);
 resize(preferredWidth,false);applyLanguage();loadTimes();syncArticleRoute();refreshPublished(true);

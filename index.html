@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="קרן אור — Кэрэн Ор · Луч Света — статьи, ответы и еврейский календарь.">
   <title>קרן אור — Кэрэн Ор · Луч Света</title>
-  <link rel="stylesheet" href="styles.css?v=20261228-wordmark">
+  <link rel="stylesheet" href="styles.css?v=20261228-question-archive">
   <link rel="icon" href="assets/logo.webp" type="image/webp">
   <script defer src="translations.js"></script>
   <script defer src="calendar.js"></script>
@@ -26,7 +26,7 @@
   <script defer src="bible.js"></script>
   <script defer src="quiz.js"></script>
   <script defer src="search.js"></script>
-  <script defer src="script.js?v=20261228-questions"></script>
+  <script defer src="script.js?v=20261228-question-archive"></script>
 </head>
 <body>
   <header class="site-header">
@@ -52,7 +52,6 @@
       <section class="section" id="questions" hidden>
         <h1>Ответы на вопросы</h1>
         <div id="publishedQuestions" class="question-grid" aria-label="Опубликованные вопросы"></div>
-        <div id="questionPager" class="question-pager" aria-label="Страницы вопросов" hidden></div>
         <div class="ask-band" id="questionPanel">
           <h2>Задать вопрос</h2>
           <p>Есть вопросы? Напишите их здесь.</p>
@@ -63,6 +62,11 @@
             <p class="form-message">Если форма не загрузилась, <a href="https://docs.google.com/forms/d/e/1FAIpQLSc_BjViVsj89pOcZdolSoVEzNUWTcI8zlHDZqszuMtAWfRbDg/viewform" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:underline">откройте её в отдельной вкладке</a>.</p>
           </div>
         </div>
+        <section id="questionArchive" class="question-archive" aria-labelledby="questionArchiveHeading" hidden>
+          <h2 id="questionArchiveHeading">Архив ответов</h2>
+          <div id="archivedQuestions" class="question-grid" aria-label="Ранее опубликованные вопросы"></div>
+          <nav id="questionPager" class="question-pager" aria-label="Страницы архива" hidden></nav>
+        </section>
       </section>
       <section class="section article-reader question-reader" id="questionReader" hidden>
         <a href="#questions" id="questionBack" class="reader-back">← К ответам на вопросы</a>
