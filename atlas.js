@@ -8,8 +8,8 @@ function marker(id,focus=false){
  const mark=$('atlasMarker'),stage=$('atlasMapStage'),img=$('atlasImage'),vp=$('atlasViewport'),xy=window.KerenGeo?.points[map?.id]?.[id];
  mark.hidden=!xy||img.hidden;
  if(mark.hidden)return;
- mark.style.left=(xy[0]*100)+'%';mark.style.top=(xy[1]*100)+'%';mark.querySelector('span').textContent=places[id]?.name||id;
- if(focus){requestAnimationFrame(()=>{if(mark.hidden||id!==selectedPlace)return;vp.scrollLeft=Math.max(0,stage.offsetWidth*xy[0]-vp.clientWidth/2);vp.scrollTop=Math.max(0,stage.offsetHeight*xy[1]-vp.clientHeight/2);});}
+ mark.style.left=(xy[0]*100)+'%';mark.style.top=(xy[1]*100)+'%';mark.querySelector('span').textContent=places[id]?.name||id;mark.setAttribute('aria-label','Место на карте: '+(places[id]?.name||id));
+ if(focus){requestAnimationFrame(()=>requestAnimationFrame(()=>{if(mark.hidden||id!==selectedPlace)return;vp.scrollIntoView({block:'start',behavior:'auto'});vp.scrollLeft=Math.max(0,stage.offsetWidth*xy[0]-vp.clientWidth/2);vp.scrollTop=Math.max(0,stage.offsetHeight*xy[1]-vp.clientHeight/2);}));}
 }
 function detail(id){
  const p=places[id];if(!p)return;selectedPlace=id;const d=$('atlasPlaceDetail');d.replaceChildren();
