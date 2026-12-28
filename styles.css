@@ -642,3 +642,6 @@ footer{background:#fff;border-top:1px solid #dcd8ce}
 .article-footnote p{margin:0 0 .4em;white-space:pre-line}
 .footnote-back{display:inline-block;color:var(--navy,#203d50);font-size:.92em;text-underline-offset:3px}
 .article-footnote:focus,.footnote-link:focus{background:#f6edda;outline:2px solid #ad946a;outline-offset:3px}
+
+/* Small verse markers inside quotations, matching continuous Scripture reading. */
+.quote-verse-num{font-size:.66em;line-height:0;vertical-align:super;font-style:normal;font-weight:400;color:#887761;margin:0}

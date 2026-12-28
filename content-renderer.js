@@ -9,12 +9,14 @@ function linkedText(parent,txt){
  const refs=window.KerenRefs?.find(txt)||[];let at=0;
  for(const r of refs){append(txt.slice(at,r.start));const a=el('a','scripture-ref',r.label);const admin=typeof location!=='undefined'&&location.pathname?.endsWith('/admin.html');a.href=(admin?'../site/index.html':'')+window.KerenRefs.href(r);if(admin){a.target='_blank';a.rel='noopener';}parent.append(a);at=r.end;}append(txt.slice(at));
 }
+function verseNumber(n){return el('sup','quote-verse-num',String(n));}
 function linked(parent,txt,notes){
- if(!notes){linkedText(parent,txt);return;}
  let at=0;
- for(const match of String(txt||'').matchAll(/\[\^(\d{1,6})\]/g)){
+ // The editor's explicit verse syntax is independent of footnotes.
+ for(const match of String(txt||'').matchAll(/\[\^(\d{1,6})\]|\^\{([1-9]\d{0,2})\}/g)){
   linkedText(parent,txt.slice(at,match.index));
-  if(!notes.ref(parent,match[1]))linkedText(parent,match[0]);
+  if(match[2])parent.append(verseNumber(match[2]));
+  else if(!notes?.ref(parent,match[1]))linkedText(parent,match[0]);
   at=match.index+match[0].length;
  }
  linkedText(parent,txt.slice(at));
@@ -32,6 +34,50 @@ function inline(parent,txt,notes){
  linked(parent,String(txt||'').slice(at),notes);
 }
 function textParas(parent,txt,notes){for(const part of String(txt||'').split(/\n\s*\n/)){if(!part.trim())continue;const p=el('p','content-paragraph');inline(p,part,notes);parent.append(p);}}
+// Auto-style only a complete, unambiguous verse sequence identified by the
+// Scripture reference in the source field. Never turn arbitrary numbers into verses.
+function verseSequence(text,first,last){
+ const numbers=[...text.matchAll(/(^|[\s«“„"('])([1-9]\d{0,2})(?=\s+[\p{L}«“„"('—–\[])/gu)].map(m=>({num:Number(m[2]),start:m.index+m[1].length,length:m[2].length}));
+ const start=numbers.find(n=>n.num===first&&/^[\s«“„"(']*$/u.test(text.slice(0,n.start)));
+ if(!start)return [];
+ const forward=[start];let pos=start.start;
+ for(let n=first+1;n<=last;n++){const next=numbers.find(v=>v.num===n&&v.start>pos);if(!next)return [];forward.push(next);pos=next.start;}
+ // If another ordinary number could equally be the next verse, do not guess.
+ const backward=[start];pos=Infinity;
+ for(let n=last;n>first;n--){const next=[...numbers].reverse().find(v=>v.num===n&&v.start<pos&&v.start>start.start);if(!next)return [];backward[n-first]=next;pos=next.start;}
+ return forward.every((v,i)=>v.start===backward[i]?.start)?forward:[];
+}
+function styleQuoteVerses(quote,source){
+ const refs=window.KerenRefs?.find(source||'')||[];
+ if(refs.length!==1)return;
+ const first=parseInt(refs[0].verse,10),last=parseInt(refs[0].endVerse||refs[0].verse,10);
+ if(!first||last<first||last>999)return;
+ // Collect real text after Markdown and Scripture/geographic links are rendered.
+ // Keep original text nodes and formatting wrappers; only replace the number itself.
+ let text='';const segments=[];
+ for(const p of quote.querySelectorAll('p')){
+  if(text)text+='\n';
+  const walk=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let node;
+  while((node=walk.nextNode())){
+   if(node.parentElement.closest('.footnote-ref'))continue;
+   const start=text.length,value=node.nodeValue||'';
+   text+=value;
+   if(!node.parentElement.closest('a,sup'))segments.push({node,start,end:text.length});
+  }
+ }
+ const matches=verseSequence(text,first,last);
+ const replacements=new Map();
+ for(const m of matches){
+  const seg=segments.find(s=>m.start>=s.start&&m.start+m.length<=s.end);
+  if(!seg)continue; // A manually formatted verse is already a superscript.
+  const list=replacements.get(seg.node)||[];list.push({...m,local:m.start-seg.start});replacements.set(seg.node,list);
+ }
+ for(const [node,list] of replacements){
+  let at=0;const out=document.createDocumentFragment(),value=node.nodeValue;
+  for(const m of list){out.append(document.createTextNode(value.slice(at,m.local)),verseNumber(m.num));at=m.local+m.length;}
+  out.append(document.createTextNode(value.slice(at)));node.replaceWith(out);
+ }
+}
 function asset(src,prefix){return M.imageSrc(src)?(src.startsWith('assets/')?(window.KerenPortable?.asset(src)||prefix+src):src):'';}
 function figure(im,prefix='',opts={}){
  const f=el('figure','magazine-photo content-image');
@@ -47,7 +93,7 @@ function blocks(root,items,prefix='',notes){
   if(!M.meaningful(b))continue;
   if(b.type==='text'){textParas(root,b.text,notes);}
   else if(b.type==='heading'){const h=el('h2');inline(h,b.text,notes);root.append(h);}
-  else if(b.type==='quote'){const q=el('blockquote','magazine-quote');textParas(q,b.text,notes);if(b.attribution){const cite=el('cite','',b.attribution);q.append(cite);}root.append(q);}
+  else if(b.type==='quote'){const q=el('blockquote','magazine-quote');textParas(q,b.text,notes);styleQuoteVerses(q,b.attribution);if(b.attribution){const cite=el('cite','',b.attribution);q.append(cite);}root.append(q);}
   else if(b.type==='image')root.append(figure(b,prefix,b));
   else if(b.type==='gallery'){const grid=el('div','portrait-row content-gallery');for(const i of b.images)if(asset(i.src,prefix))grid.append(figure(i,prefix,{width:'full'}));root.append(grid);}
   else if(b.type==='list'){const list=el(b.ordered?'ol':'ul','content-list');for(const line of b.text.split('\n').filter(l=>l.trim())){const li=el('li');inline(li,line.replace(/^\s*[-•]\s+/,'').replace(/^\s*\d+\.\s+/,''),notes);list.append(li);}root.append(list);}

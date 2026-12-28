@@ -140,8 +140,8 @@ function renderBlock(a,b,index){
    const text=area(b.text,b.type==='list'?'Каждый пункт с новой строки.':b.type==='heading'?'Введите подзаголовок':'Напиши или вставь текст',v=>{b.text=v;changed(a);updateLabel();refreshFootnoteLabels(a);},b.type==='heading'?2:b.text?.length>500?7:4);
    if(b.type==='heading')text.className='heading-text';
    if(b.type==='list'){const kind=field('Вид списка',select([['false','Маркированный'],['true','Нумерованный']],String(b.ordered),v=>{b.ordered=v==='true';changed(a);}));body.append(kind);}
-   body.append(formatTools(text,a),text);
-   if(b.type==='quote')body.append(field('Источник цитаты',input('text',b.attribution,'Например: Римлянам 1:20',v=>{b.attribution=v;changed(a);},2000)));
+   body.append(formatTools(text,a,b.type==='quote'),text);
+   if(b.type==='quote')body.append(field('Источник цитаты',input('text',b.attribution,'Например: Матфея 23:1-12',v=>{b.attribution=v;changed(a);},2000)),E('p','metadata-hint','Номера стихов распознаются по диапазону в источнике. При необходимости выдели цифру и нажми «Номер стиха».'));
   }item.append(body);
  }
  if(expandedInsert===b.id){
@@ -151,7 +151,7 @@ function renderBlock(a,b,index){
  return item;
 }
 function shift(a,b,d){const i=a.blocks.indexOf(b),j=i+d;if(j<0||j>=a.blocks.length)return;[a.blocks[i],a.blocks[j]]=[a.blocks[j],a.blocks[i]];changed(a);renderEditor();requestAnimationFrame(()=>document.getElementById('block-'+b.id)?.scrollIntoView({block:'nearest'}));}
-function formatTools(t,a){
+function formatTools(t,a,quote=false){
  const row=E('div','format-tools');
  const format=(before,after,placeholder)=>{
   const from=t.selectionStart,to=t.selectionEnd;const v=t.value.slice(from,to)||placeholder;
@@ -160,7 +160,15 @@ function formatTools(t,a){
  row.append(action('Жирный',()=>format('**','**','текст')),action('Курсив',()=>format('*','*','текст')),action('Ссылка',()=>{
   const url=prompt('Введи адрес ссылки (https://…)','https://');if(!url)return;
   try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw Error();format('[',']('+u.href+')','название ссылки');}catch{message('Введи действительный адрес http:// или https://.',true);}
- }));if(a)row.append(action('Сноска',()=>insertFootnote(a,t),'footnote-tool','Вставить сноску в текст'));return row;
+ }));
+ if(quote)row.append(action('Номер стиха',()=>{
+  const from=t.selectionStart,to=t.selectionEnd,selected=t.value.slice(from,to);
+  const number=selected||prompt('Введи номер стиха','1');
+  if(number===null)return;
+  if(!/^[1-9]\d{0,2}$/.test(number)){message('Выдели только цифры номера стиха (от 1 до 999).',true);return;}
+  t.setRangeText('^{'+number+'}',from,to,'end');t.focus();t.dispatchEvent(new Event('input',{bubbles:true}));
+ },'','Сделать номер стиха надстрочным'));
+ if(a)row.append(action('Сноска',()=>insertFootnote(a,t),'footnote-tool','Вставить сноску в текст'));return row;
 }
 function footnoteLabel(a,id){
  const position=M.footnoteIds(a.blocks).indexOf(id);
