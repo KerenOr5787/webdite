@@ -1,3 +1,7 @@
+@font-face{font-family:"Keren Lora";src:url("fonts/Lora-Regular.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Keren Lora";src:url("fonts/Lora-Bold.woff") format("woff");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Keren Lora";src:url("fonts/Lora-Italic.woff") format("woff");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Keren Lora";src:url("fonts/Lora-BoldItalic.woff") format("woff");font-weight:700;font-style:italic;font-display:swap}
 @font-face{font-family:Hebrew Serif;src:url("fonts/NotoSerifHebrew-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
 @font-face{font-family:Hebrew Serif;src:url("fonts/NotoSerifHebrew-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
 :root{--ink:#20252a;--navy:#203d50;--gold:#a1773d;--line:#dcd9d1;--paper:#f9f8f5;--side:410px;--font:"Times New Roman","Liberation Serif","Hebrew Serif",serif}
@@ -518,3 +522,39 @@ footer{background:#fff;border-top:1px solid #dcd8ce}
 #archivedQuestions.question-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 24px}
 @media(max-width:1100px) and (min-width:851px){#archivedQuestions.question-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){#archivedQuestions.question-grid{grid-template-columns:1fr;gap:10px;margin:12px 0 20px}.question-archive{margin-top:24px}}
+
+
+/* Book-style Russian type and compact, solid menu accents. */
+:root{--font:"Keren Lora",Georgia,"Times New Roman","Hebrew Serif",serif}
+#mainNav a[href="#home"]{--nav-tab:#1453a2}
+#mainNav a[href="#questions"]{--nav-tab:#2f6c65}
+#mainNav a[href="#articles"]{--nav-tab:#915638}
+#mainNav a[href="#journals"]{--nav-tab:#715987}
+#mainNav a[href="#scriptures"]{--nav-tab:#52713e}
+#mainNav a[href="#videos"]{--nav-tab:#8c4e61}
+#mainNav a[href="#quiz"]{--nav-tab:#485a96}
+#mainNav a[href="#calendar"]{--nav-tab:#82601f}
+#mainNav{gap:5px 9px;padding-top:7px;padding-bottom:7px}
+#mainNav a{padding:7px 11px;border:1px solid transparent;border-radius:2px;min-height:40px;font-weight:600;line-height:1.35;font-size:.9rem}
+#mainNav a[aria-current=page],#mainNav a:hover,#mainNav a:focus-visible{background:var(--nav-tab,#1453a2);border:1px solid var(--nav-tab,#1453a2);color:white;text-decoration:none;font-weight:700}
+#mainNav a:focus-visible{outline:2px solid var(--nav-tab,#1453a2);outline-offset:3px}
+@media(max-width:850px){#mainNav{gap:5px 8px;padding:7px 12px}#mainNav a{min-height:44px;justify-content:flex-start;padding:7px 9px;font-size:.86rem}}
+@media(max-width:360px){#mainNav a{padding:7px 5px;font-size:.79rem}}
+/* Published historical maps in their original cartographic form. */
+#atlasPanel #atlasTitle{font-size:clamp(1.25rem,2.2vw,1.6rem);margin:12px 0 3px}
+#atlasPanel .atlas-period{color:#526c4d;font-size:.89rem;margin:0 0 9px;font-weight:bold}
+#atlasPanel .atlas-caption{color:#515c60;font-size:.88rem;line-height:1.55;margin:0 0 12px;max-width:75ch}
+.atlas-map-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px;font-size:.88rem;font-weight:700}
+.atlas-load-status{background:#f5f3ed;border-left:3px solid #9eab88;padding:10px 13px;margin:0 0 12px;font-size:.9rem;color:#3c5057}
+#atlasRetry{margin:0 0 12px}
+.atlas-viewer{max-width:100%;max-height:76vh;max-height:76dvh;min-height:50px;overflow:auto;overscroll-behavior:contain;background:#f7f5ee;border:1px solid #c9c9bf;border-radius:3px;scrollbar-gutter:stable}
+.atlas-viewer .atlas-image{display:block;width:100%;max-width:none;height:auto;user-select:none;cursor:grab}
+.atlas-viewer.dragging,.atlas-viewer.dragging .atlas-image{cursor:grabbing}
+.atlas-preview{display:block;width:200px;height:auto;margin:24px auto;max-width:100%}
+.atlas-pdf{display:block;width:100%;height:70vh;min-height:380px;border:0}
+.atlas-credit{font-size:.76rem;line-height:1.5;color:#5f6360;margin:10px 0 20px;overflow-wrap:anywhere}
+.atlas-credit a{text-decoration:underline}
+#atlasPlaceSection .atlas-places-heading{margin:18px 0 10px}
+#atlasPlaceSection .atlas-place-detail{margin:0 0 10px}
+#atlasPlaceSection .atlas-places{margin-top:0}
+@media(max-width:650px){.atlas-viewer{max-height:65vh;max-height:65dvh}.atlas-pdf{height:58vh;min-height:320px}#atlasPanel .atlas-caption{font-size:.84rem}.atlas-credit{font-size:.74rem}}

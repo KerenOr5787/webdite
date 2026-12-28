@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="קרן אור — Кэрэн Ор · Луч Света — статьи, ответы и еврейский календарь.">
   <title>קרן אור — Кэрэн Ор · Луч Света</title>
-  <link rel="stylesheet" href="styles.css?v=20261228-question-archive">
+  <link rel="stylesheet" href="styles.css?v=20261228-historical-atlas">
   <link rel="icon" href="assets/logo.webp" type="image/webp">
   <script defer src="translations.js"></script>
   <script defer src="calendar.js"></script>
@@ -19,10 +19,9 @@
   <script defer src="journals.js"></script>
   <script defer src="scriptures/catalog.js"></script>
   <script defer src="corpus.js"></script>
-  <script defer src="assets/atlas/base.js?v=20261228"></script>
-  <script defer src="assets/atlas/catalog.js?v=20261228"></script>
+  <script defer src="assets/atlas/catalog.js?v=20261228-historical"></script>
   <script defer src="asset-packs.js"></script>
-  <script defer src="atlas.js?v=20261228"></script>
+  <script defer src="atlas.js?v=20261228-historical"></script>
   <script defer src="bible.js"></script>
   <script defer src="quiz.js"></script>
   <script defer src="search.js"></script>
@@ -169,13 +168,26 @@
           <h2>Библейский атлас</h2>
           <div class="atlas-controls"><label>Выберите карту<select id="atlasMap"></select></label><div class="text-size-tools" aria-label="Масштаб карты"><button id="atlasMinus" type="button" class="secondary" aria-label="Уменьшить карту">−</button><button id="atlasReset" type="button" class="secondary" aria-label="Вернуть исходный масштаб">По ширине</button><button id="atlasPlus" type="button" class="secondary" aria-label="Увеличить карту">+</button></div></div>
           <h3 id="atlasTitle"></h3>
-          <div class="atlas-viewport" id="atlasViewport"><canvas id="atlasCanvas" tabindex="0" aria-label="Карта библейских земель">Интерактивная карта. Список мест и ссылки на Писание находятся ниже.</canvas></div>
-          <div class="atlas-legend"><span><i class="atlas-symbol"></i>Библейское место</span><span><i class="atlas-symbol uncertain"></i>Спорная локализация</span><span><i class="atlas-symbol route"></i>Схематическая связь мест</span></div>
-          <p id="atlasCaption" class="status"></p>
-          <div id="atlasPlaceDetail" class="atlas-place-detail" aria-live="polite">Выберите место на карте или в списке, чтобы открыть связанный стих.</div>
-          <h3 class="atlas-places-heading">Места на карте</h3>
-          <div id="atlasPlaces" class="atlas-places" aria-label="Библейские места"></div>
-          <details class="atlas-sources"><summary>О картах и источниках</summary><p>Русскоязычные авторские карты-схемы, редакция 2026 года. Современная цифровая основа <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a> (масштаб данных 1:50 млн, общественное достояние). Географические координаты избранных библейских мест: <a href="https://github.com/robertrouse/theographic-bible-metadata" target="_blank" rel="noopener noreferrer">Theographic Bible Metadata</a> (включая данные <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener noreferrer">OpenBible.info</a> и Recogito), адаптированы, переведены и отобраны по тематике. Картографические материалы и адаптированная база мест доступны по <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. Карты используют современные очертания суши и водоёмов; древние границы, точный рельеф, исторические береговые линии и неизвестные маршруты не реконструированы.</p></details>
+          <p id="atlasPeriod" class="atlas-period"></p>
+          <p id="atlasCaption" class="atlas-caption"></p>
+          <div id="atlasMapLinks" class="atlas-map-links"></div>
+          <p id="atlasLoadStatus" class="atlas-load-status" role="status" aria-live="polite" hidden></p>
+          <button id="atlasRetry" type="button" class="secondary" hidden>Загрузить ещё раз</button>
+          <div class="atlas-viewer" id="atlasViewport" tabindex="0" aria-label="Историческая карта. Используйте прокрутку или кнопки масштаба">
+            <img id="atlasPreview" class="atlas-preview" alt="" hidden>
+            <img id="atlasImage" class="atlas-image" alt="" decoding="async" draggable="false" referrerpolicy="no-referrer" hidden>
+            <iframe id="atlasPdf" class="atlas-pdf" title="Историческая карта PDF" loading="lazy" referrerpolicy="no-referrer" hidden></iframe>
+          </div>
+          <p id="atlasCredit" class="atlas-credit"></p>
+          <section id="atlasPlaceSection">
+            <h3 class="atlas-places-heading">Места и ссылки на Писание</h3>
+            <div id="atlasPlaceDetail" class="atlas-place-detail" aria-live="polite">Выберите место в списке, чтобы открыть связанный стих.</div>
+            <div id="atlasPlaces" class="atlas-places" aria-label="Библейские места"></div>
+          </section>
+          <details class="atlas-sources"><summary>О картах и источниках</summary>
+            <p>В атласе собраны опубликованные русскоязычные карты по последовательным историческим периодам, а не условные схемы, созданные для сайта. Оригиналы доступны по ссылкам над картами. Материалы <a href="https://churchmaps.info/index_rus.html" target="_blank" rel="noopener noreferrer">Churchmaps.info</a> переданы в общественное пользование; отдельные исторические карты с <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> имеют индивидуальные указания автора и лицензии. Карта эпохи Давида открывается в опубликованном PDF издательского источника.</p>
+            <p>Границы древних государств, пути патриархов и Исхода, а также некоторые локализации являются историческими или библейскими реконструкциями. Датировки могут различаться; карта не служит доказательством точного маршрута или границы. Справочные ссылки на места взяты из прежней русскоязычной подборки <a href="https://github.com/robertrouse/theographic-bible-metadata" target="_blank" rel="noopener noreferrer">Theographic Bible Metadata</a> / <a href="https://www.openbible.info/geo/" target="_blank" rel="noopener noreferrer">OpenBible.info</a> / Recogito, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.</p>
+          </details>
         </div>
         <details class="bible-note"><summary>Источники и нумерация стихов</summary>
           <p>Полные тексты четырёх изданий хранятся в файлах сайта. Нумерация глав и стихов в разных традициях может различаться; сравниваются номера по источнику. Морфология и словарные значения справочные. Подробно: <a href="scriptures/ATTRIBUTION.md">источники и лицензии</a>.</p>
