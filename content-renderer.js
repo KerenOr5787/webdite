@@ -83,6 +83,7 @@ function figure(im,prefix='',opts={}){
  const f=el('figure','magazine-photo content-image');
  const src=asset(im.src,prefix);if(!src)return f;
  f.dataset.width=opts.width||'large';f.dataset.align=opts.align||'center';
+ if(opts.wrap===true&&['left','right'].includes(opts.align)&&opts.width!=='full')f.dataset.wrap='true';
  const pic=el('img');pic.src=src;pic.alt=im.alt||im.caption||'';pic.loading='lazy';pic.decoding='async';f.append(pic);
  if(im.caption){const cap=el('figcaption');inline(cap,im.caption);f.append(cap);}
  return f;

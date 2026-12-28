@@ -645,3 +645,15 @@ footer{background:#fff;border-top:1px solid #dcd8ce}
 
 /* Small verse markers inside quotations, matching continuous Scripture reading. */
 .quote-verse-num{font-size:.66em;line-height:0;vertical-align:super;font-style:normal;font-weight:400;color:#887761;margin:0}
+
+/* Optional per-image wrapping. Ordinary image blocks keep their existing sizes
+   and alignment. The reading container encloses floats; unrelated blocks clear. */
+.magazine-copy{display:flow-root}
+.magazine-copy>.content-image[data-wrap="true"]{clear:both;max-width:48%;margin-block:.25em 1em}
+.magazine-copy>.content-image[data-wrap="true"][data-align="left"]{float:left;margin-left:0;margin-right:1.25em}
+.magazine-copy>.content-image[data-wrap="true"][data-align="right"]{float:right;margin-right:0;margin-left:1.25em}
+.magazine-copy>.content-image[data-wrap="true"]>figcaption{overflow-wrap:anywhere}
+.magazine-copy>.content-image:not([data-wrap="true"]),.magazine-copy>.content-gallery,.magazine-copy>h2,.magazine-copy>.magazine-quote,.magazine-copy>.magazine-footnotes,.magazine-copy>.article-footnotes,.magazine-copy>.content-list{clear:both}
+@media(max-width:680px){
+ .magazine-copy>.content-image[data-wrap="true"][data-align]{float:none;max-width:100%;margin:1.2em auto}
+}

@@ -127,7 +127,20 @@ function renderBlock(a,b,index){
   const body=E('div','block-body');
   if(b.type==='image'){
    body.append(imageControl(a,b,im=>{Object.assign(b,im||{src:'',alt:'',caption:''});changed(a);renderEditor();},{label:'Загрузить фотографию',caption:true}));
-   const options=E('div','block-extra');options.append(field('Размер',select([['small','Небольшая'],['medium','Средняя'],['large','Большая'],['full','На всю ширину']],b.width,v=>{b.width=v;changed(a);}),),field('Выравнивание',select([['left','Слева'],['center','По центру'],['right','Справа']],b.align,v=>{b.align=v;changed(a);})));body.append(options);
+   const options=E('div','block-extra');
+   const placement=select([['center','По центру · без обтекания'],['left','Слева · без обтекания'],['right','Справа · без обтекания'],['wrap-left','Слева · текст справа'],['wrap-right','Справа · текст слева']],b.wrap?'wrap-'+b.align:b.align,v=>{
+    if(v.startsWith('wrap-')){
+     b.wrap=true;b.align=v.slice(5);
+     if(b.width==='full'){b.width='large';size.value='large';}
+    }else{delete b.wrap;b.align=v;}
+    changed(a);
+   });
+   const size=select([['small','Небольшая'],['medium','Средняя'],['large','Большая'],['full','На всю ширину']],b.width,v=>{
+    b.width=v;
+    if(v==='full'&&b.wrap){delete b.wrap;placement.value=b.align;}
+    changed(a);
+   });
+   options.append(field('Размер',size),field('Расположение и обтекание',placement));body.append(options,E('p','metadata-hint','Для обтекания поставь фотографию перед текстом, который должен идти рядом. На узком экране фотография будет отдельным блоком. Размер «На всю ширину» выключает обтекание.'));
   }else if(b.type==='gallery'){
    const gallery=E('div','gallery-editor');b.images.forEach((im,i)=>{
     const box=imageControl(a,im,next=>{if(next)b.images[i]=next;else b.images.splice(i,1);changed(a);renderEditor();},{label:'Заменить фото',caption:true});

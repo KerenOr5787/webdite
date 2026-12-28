@@ -17,7 +17,12 @@ function image(v){if(!v||!imageSrc(v.src))return null;return {src:imageSrc(v.src
 function block(v){
  if(!v||!TYPES.includes(v.type))throw Error('Неизвестный тип блока.');
  const b={id:id(v.id),type:v.type};
- if(v.type==='image')return {...b,...(image(v)||{src:'',alt:string(v.alt,2000),caption:string(v.caption,2000)}),width:['small','medium','large','full'].includes(v.width)?v.width:'large',align:['left','center','right'].includes(v.align)?v.align:'center'};
+ if(v.type==='image'){
+  const align=['left','center','right'].includes(v.align)?v.align:'center',wrap=v.wrap===true&&align!=='center';
+  let width=['small','medium','large','full'].includes(v.width)?v.width:'large';
+  if(wrap&&width==='full')width='large';
+  return {...b,...(image(v)||{src:'',alt:string(v.alt,2000),caption:string(v.caption,2000)}),width,align,...(wrap?{wrap:true}:{})};
+ }
  if(v.type==='gallery')return {...b,images:(Array.isArray(v.images)?v.images:[]).map(image).filter(Boolean)};
  if(v.type==='quote')return {...b,text:string(v.text),attribution:string(v.attribution,2000)};
  if(v.type==='list')return {...b,text:string(v.text),ordered:!!v.ordered};
