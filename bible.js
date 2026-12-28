@@ -126,9 +126,63 @@ function makeAlignedTable(entries){
  }
  table.append(body);return table;
 }
+// Keep verse text as genuine text nodes: no table cells, artificial inter-verse
+// newlines, or morphology duplicates. Copying uses the source strings, not markup.
+function cleanVerseText(text){return String(text??'').replace(/\s+/gu,' ').trim();}
+function continuousChapterText(verses){return (verses||[]).map(v=>cleanVerseText(v[1])).filter(Boolean).join(' ');}
+async function copyChapter(text,notice){
+ try{
+  if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
+  await navigator.clipboard.writeText(text);
+  notice.textContent='Текст главы скопирован без номеров стихов.';
+ }catch{
+  // Clipboard API can be restricted on file:// or by browser permissions.
+  const field=make('textarea','bible-copy-fallback');field.value=text;field.readOnly=true;
+  notice.replaceChildren('Выделите и скопируйте текст вручную:',field);
+  field.focus();field.select();
+ }
+}
+function makeContinuousText(entries){
+ const container=make('div','bible-continuous-list');
+ for(const entry of entries){
+  const section=make('section','bible-continuous-edition');
+  const bar=make('div','bible-continuous-heading'),title=make('h3','',entry.ed.title);
+  bar.append(title);section.append(bar);
+  if(!entry.verses?.length){
+   section.append(make('p','status',entry.error?'Файл не загрузился.':'В этом издании нет такой главы.'));
+   container.append(section);continue;
+  }
+  const button=make('button','secondary bible-copy-chapter','Копировать главу без номеров');
+  button.type='button';button.title='Скопировать текст главы без номеров стихов';button.setAttribute('aria-label','Копировать главу без номеров стихов — '+entry.ed.title);
+  const notice=make('div','bible-copy-notice');notice.setAttribute('role','status');
+  bar.append(button);section.append(notice);button.onclick=()=>copyChapter(continuousChapterText(entry.verses),notice);
+  const paragraph=make('p','bible-continuous-text');paragraph.lang=entry.ed.lang;paragraph.dir=entry.ed.lang==='he'?'rtl':'ltr';
+  let first=true;
+  for(const [label,body] of entry.verses){
+   const value=cleanVerseText(body);if(!value)continue;
+   if(!first)paragraph.append(document.createTextNode(' '));first=false;
+   const span=make('span','bible-inline-verse');span.dataset.verse=label;
+   if(isSelected(label))span.classList.add('verse-selected');
+   const number=make('sup','verse-num',label);span.append(number,document.createTextNode(' '));
+   // Geographic links still work in the simple reading view.
+   if(entry.ed.lang==='ru'&&window.KerenGeo)window.KerenGeo.append(span,value,current());else span.append(document.createTextNode(value));
+   paragraph.append(span);
+  }
+  // Normalize whitespace only when copying a selection within this single edition.
+  // Keep the visible verse numbers for ordinary selection; the chapter button omits them.
+  paragraph.addEventListener('copy',e=>{
+   const selection=window.getSelection();if(!selection||selection.isCollapsed||!e.clipboardData||!paragraph.contains(selection.anchorNode)||!paragraph.contains(selection.focusNode))return;
+   const text=cleanVerseText(selection.toString());if(!text)return;
+   e.clipboardData.setData('text/plain',text);e.preventDefault();
+  });
+  section.append(paragraph);container.append(section);
+ }
+ return container;
+}
 let textSize=100,viewMode='columns';
 function applyTextSettings(){
  $('bibleText').style.setProperty('--verse-scale',textSize/100);$('bibleText').dataset.mode=viewMode;
+ $('bibleScrollHint').hidden=viewMode!=='columns';
  $('bibleSizeLabel').textContent=textSize+'%';$('bibleSmaller').disabled=textSize<=90;$('bibleLarger').disabled=textSize>=180;$('bibleViewMode').value=viewMode;
 }
 function setTextSize(n){textSize=Math.max(90,Math.min(180,Math.round(n/10)*10));try{localStorage.setItem('kerenBibleSize',String(textSize));}catch{}applyTextSettings();}
@@ -142,14 +196,14 @@ async function render(){
   if(!C.chapterNumbers(key,book).includes(ch))return entry;
   try{const data=await C.loadBook(key,book);entry.verses=data?.[ch]||null;if(!entry.verses)throw Error('Нет главы в файле');}
   catch{entry.error=true;return entry;}
-  if(['wlc','rahlfs-lxx','nestle1904'].includes(key)){
+  if(viewMode!=='continuous'&&['wlc','rahlfs-lxx','nestle1904'].includes(key)){
    try{const words=await C.morphology(key,book);entry.words=words?.[ch]||null;}catch{}
   }
   return entry;
  }));
  if(id!==renderId)return;
  const errors=entries.filter(e=>e.error).length;
- if(entries.some(e=>e.verses?.length))grid.append(makeAlignedTable(entries));
+ if(entries.some(e=>e.verses?.length))grid.append(viewMode==='continuous'?makeContinuousText(entries):makeAlignedTable(entries));
  else grid.append(make('p','status','Этой главы нет в выбранных изданиях или файл не загрузился.'));
  if(errors){const retry=make('button','secondary','Повторить загрузку');retry.type='button';retry.onclick=render;grid.append(retry);}
  status.textContent=C.title(book)+' · глава '+ch+(errors?' · не удалось открыть некоторые файлы. Проверьте, что весь архив распакован.':' · локальная библиотека');showVerse();
@@ -183,9 +237,9 @@ function addEdition(key){
 }
 function init(){
  if(ready)return;ready=true;
- try{const value=Number(localStorage.getItem('kerenBibleSize'));if(value>=90&&value<=180)textSize=value;const mode=localStorage.getItem('kerenBibleView');if(['columns','stacked'].includes(mode))viewMode=mode;}catch{}
+ try{const value=Number(localStorage.getItem('kerenBibleSize'));if(value>=90&&value<=180)textSize=value;const mode=localStorage.getItem('kerenBibleView');if(['columns','stacked','continuous'].includes(mode))viewMode=mode;}catch{}
  $('bibleSmaller').onclick=()=>setTextSize(textSize-10);$('bibleLarger').onclick=()=>setTextSize(textSize+10);$('bibleSizeReset').onclick=()=>setTextSize(100);
- $('bibleViewMode').onchange=()=>{viewMode=$('bibleViewMode').value;try{localStorage.setItem('kerenBibleView',viewMode);}catch{}applyTextSettings();};applyTextSettings();
+ $('bibleViewMode').onchange=()=>{const old=viewMode;viewMode=$('bibleViewMode').value;try{localStorage.setItem('kerenBibleView',viewMode);}catch{}if(old==='continuous'||viewMode==='continuous')render();else applyTextSettings();};applyTextSettings();
  const select=$('bibleBook');for(const [group,label] of [['ot','Ветхий Завет / Танах'],['nt','Новый Завет'],['extra','Дополнительные книги и редакции']]){
  const og=make('optgroup');og.label=label;for(const b of BOOKS.filter(b=>b.group===group)){const o=make('option','',b.name);o.value=b.id;og.append(o);}select.append(og);}
  $('bibleEditions').replaceChildren(make('legend','','Издания'));

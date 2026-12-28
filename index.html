@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="קרן אור — Кэрэн Ор · Луч Света — статьи, ответы и еврейский календарь.">
   <title>קרן אור — Кэрэн Ор · Луч Света</title>
-  <link rel="stylesheet" href="styles.css?v=20261228-geo-video">
+  <link rel="stylesheet" href="styles.css?v=20261228-continuous">
   <link rel="icon" href="assets/logo.webp" type="image/webp">
   <script defer src="translations.js"></script>
   <script defer src="calendar.js"></script>
@@ -23,7 +23,7 @@
   <script defer src="asset-packs.js"></script>
   <script defer src="geo.js?v=20261228-geo"></script>
   <script defer src="atlas.js?v=20261228-geo-focus"></script>
-  <script defer src="bible.js?v=20261228-geo"></script>
+  <script defer src="bible.js?v=20261228-continuous"></script>
   <script defer src="quiz-bank.js?v=20261228-advanced"></script>
   <script defer src="quiz.js?v=20261228-advanced"></script>
   <script defer src="search.js"></script>
@@ -149,11 +149,11 @@
             <div class="text-size-tools" aria-label="Размер текста Писаний">
               <span>Размер текста</span><button type="button" class="secondary" id="bibleSmaller" aria-label="Уменьшить текст">А−</button><button type="button" class="secondary" id="bibleSizeReset" aria-label="Вернуть обычный размер"><span id="bibleSizeLabel">100%</span></button><button type="button" class="secondary" id="bibleLarger" aria-label="Увеличить текст">А+</button>
             </div>
-            <label class="reading-mode">Вид <select id="bibleViewMode"><option value="columns">Параллельные столбцы</option><option value="stacked">Стих за стихом</option></select></label>
+            <label class="reading-mode">Вид <select id="bibleViewMode"><option value="columns">Параллельные столбцы</option><option value="stacked">Стих за стихом</option><option value="continuous">Сплошной текст</option></select></label>
           </div>
           <div id="bibleStatus" class="status bible-status" role="status"></div>
-          <p class="bible-scroll-hint">Один стих — одна строка. На узком экране пролистайте таблицу вбок или выберите «Стих за стихом».</p>
-          <div id="bibleText" class="bible-grid" aria-live="polite" tabindex="0" aria-label="Сравнение переводов"></div>
+          <p class="bible-scroll-hint" id="bibleScrollHint">Один стих — одна строка. На узком экране пролистайте таблицу вбок или выберите «Стих за стихом».</p>
+          <div id="bibleText" class="bible-grid" aria-live="polite" tabindex="0" aria-label="Текст Писаний"></div>
           <div id="wordDetail" class="word-detail" hidden tabindex="-1"></div>
         </div>
         <div id="concordancePanel" hidden>

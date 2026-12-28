@@ -610,3 +610,20 @@ footer{background:#fff;border-top:1px solid #dcd8ce}
 @media(max-width:440px){.video-channel-invite{align-items:flex-start}.video-channel-qr img{width:70px;height:70px}.video-secondary-title{font-size:.95rem}.video-library{grid-template-columns:1fr}.scroll-top{right:12px;bottom:12px}}
 
 .geo-word-group{display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap}.geo-word-pin{font:700 .75em sans-serif;color:#426950;text-decoration:none}.geo-word-pin:focus-visible,.geo-word-pin:hover{color:#b33d32}
+
+/* Plain, flowing Scripture reading: one separate reading block per edition. */
+#bibleText[data-mode="continuous"]{overflow:visible}
+.bible-continuous-list{width:100%;max-width:100%;display:grid;gap:30px}
+.bible-continuous-edition{min-width:0;max-width:100%}
+.bible-continuous-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;max-width:76ch;padding:0 0 10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.bible-continuous-heading h3{font-size:1rem;margin:0;font-weight:700;color:#4b5860}
+.bible-copy-chapter{font-size:.8rem;min-height:38px;white-space:normal}
+.bible-copy-notice{color:#52614f;font-size:.82rem;margin-bottom:10px}
+.bible-copy-notice:empty{display:none}
+.bible-copy-fallback{width:100%;min-height:8rem;margin-top:8px;font:inherit}
+.bible-continuous-text{font-size:calc(1.06rem * var(--verse-scale));line-height:1.85;max-width:76ch;margin:0;white-space:normal;overflow-wrap:break-word;text-align:start;text-indent:1em;user-select:text}
+.bible-continuous-text[lang="he"]{font-family:"Hebrew Serif",serif;font-size:calc(1.17rem * var(--verse-scale));line-height:2}
+.bible-continuous-text .verse-num{display:inline;color:#887761;font-size:.66em;font-weight:400;line-height:0;vertical-align:super;margin:0}
+.bible-inline-verse{scroll-margin-top:24px}
+.bible-inline-verse.verse-selected{background:#f2e5c8;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+@media(max-width:600px){.bible-continuous-heading{gap:8px;margin-bottom:10px}.bible-continuous-text{max-width:100%;line-height:1.75;text-indent:.7em}.bible-copy-chapter{min-height:44px}}
