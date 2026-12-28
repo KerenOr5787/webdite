@@ -90,7 +90,7 @@ function headerFields(a){
  const meta=E('div','meta-fields');
  meta.append(field('Автор',input('text',a.author,'Имя автора',v=>{a.author=v;changed(a);},250)),field('Рубрика',input('text',a.category,'Например: Исследования',v=>{a.category=v;changed(a);},250)),field('Дата',input('date',a.date,'',v=>{a.date=v;changed(a);})));
  panel.append(meta,field('Краткое описание для списка статей',area(a.summary,'Если оставить пустым, будет использовано начало статьи.',v=>{a.summary=v;changed(a);},3)));
- const coverTitle=E('h3','','Обложка статьи');coverTitle.style.marginTop='16px';panel.append(coverTitle,E('p','metadata-hint','Обложка показывается в списке статей. Для иллюстрации в тексте добавь блок «Фотография».'));
+ const coverTitle=E('h3','','Обложка статьи');coverTitle.style.marginTop='16px';panel.append(coverTitle,E('p','metadata-hint','Обложка показывается целиком, без обрезки, в списке статей. Для иллюстрации в тексте добавь блок «Фотография».'));
  panel.append(imageControl(a,a.cover,im=>{a.cover=im;changed(a);renderEditor();},{label:'Выбрать обложку',caption:false}));
  return panel;
 }

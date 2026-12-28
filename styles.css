@@ -66,7 +66,9 @@ html[dir=rtl] .main-column{padding-inline:24px 0}
 #articles{padding-top:14px}
 #mainNav a[aria-current=page]{font-weight:bold;border-bottom:2px solid var(--gold)}
 .article-list .feature-article{display:grid;grid-template-columns:minmax(150px,32%) minmax(0,1fr);align-items:start;gap:24px;padding-top:12px}
-.feature-image{display:block}.feature-image img{width:100%;aspect-ratio:1.65;object-fit:cover;display:block}
+.feature-image{display:flex;align-items:center;justify-content:center;min-width:0;width:100%;padding:6px;background:#f6f4ef;border:1px solid #e8e4db;align-self:start;box-sizing:border-box}
+.feature-image img{display:block;width:auto;height:auto;max-width:100%;max-height:clamp(240px,28vw,340px);aspect-ratio:auto;object-fit:contain}
+.feature-image:focus-visible{outline:2px solid var(--theme-ink,#203d50);outline-offset:3px}
 .article-list .feature-article .meta{margin-bottom:6px}
 .article-author{font-size:1rem;color:#5b5d5e;border-bottom:1px solid var(--line);padding-bottom:16px;margin-top:-10px}
 .magazine-copy h2{font-size:1.65rem;margin-top:1.2em;margin-bottom:.7em}
@@ -102,7 +104,7 @@ html[dir=rtl] .main-column{padding-inline:24px 0}
 .bible-note{color:#5a6060;font-size:.79rem;margin-top:18px;line-height:1.5}
 @media(min-width:1450px){.bible-grid{grid-template-columns:repeat(var(--editions,2),minmax(0,1fr))}}
 @media(max-width:1450px){.bible-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}}
-@media(max-width:850px){.main-column{padding:0}.article-list .feature-article{grid-template-columns:1fr;gap:12px}.feature-image img{max-width:420px}.bible-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}}
+@media(max-width:850px){.main-column{padding:0}.article-list .feature-article{grid-template-columns:1fr;gap:12px}.feature-image{width:100%;max-width:440px;justify-self:center}.feature-image img{max-width:100%;max-height:min(340px,65vh)}.bible-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}}
 @media(max-width:480px){.portrait-row{gap:8px}.portrait-row figcaption{font-size:.72rem}.bible-grid{grid-template-columns:1fr}}
 .word-token-row{display:block;font-size:.88em;border-top:1px dotted var(--line);margin-top:5px;padding-top:5px}
 .word-detail a{display:block;margin-top:10px}

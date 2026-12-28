@@ -92,3 +92,7 @@
 .footnote-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .footnote-dialog textarea{resize:vertical}
 @media(max-width:520px){.footnote-editor-row{flex-direction:column;gap:6px}.footnote-editor-field{width:100%}.footnote-editor-row .danger{margin-top:0;align-self:flex-end}}
+
+/* Let the article card preview use the same full-image fitting as the public site. */
+.preview-card .feature-article{grid-template-columns:minmax(0,30%) minmax(0,1fr);align-items:start}
+@media(max-width:720px){.preview-card .feature-article{grid-template-columns:minmax(0,1fr);gap:12px}.preview-card .feature-image{justify-self:center}}
