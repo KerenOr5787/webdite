@@ -23,11 +23,31 @@ function block(v){
  if(v.type==='list')return {...b,text:string(v.text),ordered:!!v.ordered};
  return {...b,text:string(v.text)};
 }
+// Stable note identifiers stay in editable text; displayed numbers follow reading order.
+const footnoteMarker=/\[\^(\d{1,6})\]/g;
+function footnoteIds(blocks){
+ const ids=[];
+ for(const b of blocks||[])if(typeof b.text==='string')for(const m of b.text.matchAll(footnoteMarker))if(!ids.includes(m[1]))ids.push(m[1]);
+ return ids;
+}
+function normalizeFootnotes(v){
+ const seen=new Set(),notes=[];
+ for(const n of Array.isArray(v)?v:[]){
+  if(!n||!/^\d{1,6}$/.test(String(n.id))||seen.has(String(n.id)))continue;
+  seen.add(String(n.id));notes.push({id:String(n.id),text:string(n.text,50000)});
+ }
+ return notes;
+}
+function nextFootnoteId(a){
+ const used=new Set([...footnoteIds(a.blocks),...(a.footnotes||[]).map(n=>n.id)]);
+ for(let n=1;n<=999999;n++)if(!used.has(String(n)))return String(n);
+ throw Error('Слишком много сносок.');
+}
 function article(v){
  if(!v||!Array.isArray(v.blocks))throw Error('Повреждена статья.');
  const blocks=v.blocks.map(block),seen=new Set();
  for(const b of blocks){if(seen.has(b.id))b.id=uid();seen.add(b.id);}
- return {id:id(v.id),status:v.status==='published'?'published':'draft',title:string(v.title,400),author:string(v.author,250),category:string(v.category,250),summary:string(v.summary,2000),date:validDate(v.date)?v.date:'',cover:image(v.cover),blocks,updated:string(v.updated,50)};
+ return {id:id(v.id),status:v.status==='published'?'published':'draft',title:string(v.title,400),author:string(v.author,250),category:string(v.category,250),summary:string(v.summary,2000),date:validDate(v.date)?v.date:'',cover:image(v.cover),blocks,updated:string(v.updated,50),...(normalizeFootnotes(v.footnotes).length?{footnotes:normalizeFootnotes(v.footnotes)}:{})};
 }
 function videoId(value){
  if(/^[a-zA-Z0-9_-]{11}$/.test(value||''))return value;
@@ -47,19 +67,24 @@ function normalize(v){
  return {schema:1,articles,videos,questions};
 }
 function meaningful(b){return b.type==='image'?!!imageSrc(b.src):b.type==='gallery'?b.images.some(i=>imageSrc(i.src)):!!b.text?.trim();}
-function validateArticle(a){if(!a.title.trim())return 'Введи заголовок статьи.';if(!a.blocks.some(meaningful))return 'Добавь хотя бы один текстовый блок или фотографию.';return '';}
+function validateArticle(a){if(!a.title.trim())return 'Введи заголовок статьи.';if(!a.blocks.some(meaningful))return 'Добавь хотя бы один текстовый блок или фотографию.';
+ for(const id of footnoteIds(a.blocks)){
+  if(!a.footnotes?.find(n=>n.id===id&&n.text.trim()))return 'Заполни текст сноски [^'+id+'] или удали её ссылку из статьи.';
+ }
+ return '';}
 function validateVideo(v){if(!v.title.trim())return 'Введи название видео.';if(!videoId(v.youtubeId))return 'Введи корректную ссылку YouTube.';return '';}
 function publicData(v){
  const p=normalize(v);
  const bad=p.articles.find(a=>a.status==='published'&&validateArticle(a));if(bad)throw Error('Статья «'+(bad.title||'Без названия')+'»: '+validateArticle(bad));
  const badVideo=p.videos.find(v=>v.status==='published'&&validateVideo(v));if(badVideo)throw Error('Видео «'+(badVideo.title||'Без названия')+'»: '+validateVideo(badVideo));
  const badQuestion=p.questions.find(q=>q.status==='published'&&validateQuestion(q));if(badQuestion)throw Error('Ответ на вопрос «'+(badQuestion.title||'Без названия')+'»: '+validateQuestion(badQuestion));
- return {schema:1,articles:p.articles.filter(a=>a.status==='published').map(a=>({...a,blocks:a.blocks.filter(meaningful)})),videos:p.videos.filter(v=>v.status==='published'),questions:p.questions.filter(q=>q.status==='published').map(({email,replied,...q})=>q)};
+ return {schema:1,articles:p.articles.filter(a=>a.status==='published').map(a=>{const {footnotes,...rest}=a,ids=new Set(footnoteIds(a.blocks)),notes=(footnotes||[]).filter(n=>ids.has(n.id));return {...rest,blocks:a.blocks.filter(meaningful),...(notes.length?{footnotes:notes}:{})};}),videos:p.videos.filter(v=>v.status==='published'),questions:p.questions.filter(q=>q.status==='published').map(({email,replied,...q})=>q)};
 }
 function serialize(v){return 'window.KEREN_CONTENT = '+JSON.stringify(publicData(v),null,2).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')+';\n';}
 function newArticle(){return article({id:uid(),status:'draft',title:'',author:'',category:'',summary:'',date:'',cover:null,blocks:[{id:uid(),type:'text',text:''}]});}
 function newBlock(type){return block({id:uid(),type,text:'',images:[],width:'large',align:'center'});}
-function summary(a){return a.summary.trim()||((a.blocks.find(b=>b.type==='text'&&b.text.trim())?.text||'').replace(/\s+/g,' ').slice(0,240)+(a.blocks.find(b=>b.type==='text'&&b.text.trim())?.text.length>240?'…':''));}
+function summary(a){const text=a.summary.trim()||(a.blocks.find(b=>b.type==='text'&&b.text.trim())?.text||'');const clean=text.replace(footnoteMarker,'');return a.summary.trim()?clean:clean.replace(/\s+/g,' ').slice(0,240)+(clean.length>240?'…':'');}
 function duplicate(a){const out=copy(a);out.id=uid();out.title=(out.title||'Без названия')+' — копия';out.status='draft';out.blocks.forEach(b=>b.id=uid());return out;}
-return {TYPES,EMPTY,uid,copy,imageSrc,image,article,block,normalize,meaningful,validateArticle,validateVideo,validateQuestion,publicData,serialize,newArticle,newBlock,videoId,summary,duplicate};
+return {TYPES,EMPTY,uid,copy,imageSrc,image,article,block,normalize,meaningful,validateArticle,validateVideo,validateQuestion,publicData,serialize,newArticle,newBlock,videoId,summary,duplicate,footnoteIds,nextFootnoteId};
 });
+

@@ -105,6 +105,7 @@ function renderArticleForm(a,root){
  panel.append(stack);
  if(a.blocks.length){const more=E('div','block-toolbar');more.style.marginTop='15px';for(const type of ['text','image','heading','gallery','quote','list','note'])more.append(action('+ '+LABEL[type],()=>addBlock(a,type)));panel.append(more);}
  root.append(panel);
+ root.append(footnotePanel(a));
 }
 function addBlock(a,type,after){
  const b=M.newBlock(type),index=after===undefined?a.blocks.length:a.blocks.findIndex(x=>x.id===after)+1;
@@ -136,10 +137,10 @@ function renderBlock(a,b,index){
     await uploadFiles(files,a,imgs=>{if(!a.blocks.includes(b))return;b.images.push(...imgs);changed(a);renderEditor();});
    }));body.append(gallery);
   }else{
-   const text=area(b.text,b.type==='list'?'Каждый пункт с новой строки.':b.type==='heading'?'Введите подзаголовок':'Напиши или вставь текст',v=>{b.text=v;changed(a);updateLabel();},b.type==='heading'?2:b.text?.length>500?7:4);
+   const text=area(b.text,b.type==='list'?'Каждый пункт с новой строки.':b.type==='heading'?'Введите подзаголовок':'Напиши или вставь текст',v=>{b.text=v;changed(a);updateLabel();refreshFootnoteLabels(a);},b.type==='heading'?2:b.text?.length>500?7:4);
    if(b.type==='heading')text.className='heading-text';
    if(b.type==='list'){const kind=field('Вид списка',select([['false','Маркированный'],['true','Нумерованный']],String(b.ordered),v=>{b.ordered=v==='true';changed(a);}));body.append(kind);}
-   body.append(formatTools(text),text);
+   body.append(formatTools(text,a),text);
    if(b.type==='quote')body.append(field('Источник цитаты',input('text',b.attribution,'Например: Римлянам 1:20',v=>{b.attribution=v;changed(a);},2000)));
   }item.append(body);
  }
@@ -150,7 +151,7 @@ function renderBlock(a,b,index){
  return item;
 }
 function shift(a,b,d){const i=a.blocks.indexOf(b),j=i+d;if(j<0||j>=a.blocks.length)return;[a.blocks[i],a.blocks[j]]=[a.blocks[j],a.blocks[i]];changed(a);renderEditor();requestAnimationFrame(()=>document.getElementById('block-'+b.id)?.scrollIntoView({block:'nearest'}));}
-function formatTools(t){
+function formatTools(t,a){
  const row=E('div','format-tools');
  const format=(before,after,placeholder)=>{
   const from=t.selectionStart,to=t.selectionEnd;const v=t.value.slice(from,to)||placeholder;
@@ -159,7 +160,61 @@ function formatTools(t){
  row.append(action('Жирный',()=>format('**','**','текст')),action('Курсив',()=>format('*','*','текст')),action('Ссылка',()=>{
   const url=prompt('Введи адрес ссылки (https://…)','https://');if(!url)return;
   try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw Error();format('[',']('+u.href+')','название ссылки');}catch{message('Введи действительный адрес http:// или https://.',true);}
- }));return row;
+ }));if(a)row.append(action('Сноска',()=>insertFootnote(a,t),'footnote-tool','Вставить сноску в текст'));return row;
+}
+function footnoteLabel(a,id){
+ const position=M.footnoteIds(a.blocks).indexOf(id);
+ return 'Сноска [^'+id+']'+(position<0?' · нет ссылки в тексте':' · № '+(position+1)+' на сайте');
+}
+function refreshFootnoteLabels(a){
+ const labels=$('footnoteList')?.querySelectorAll('[data-footnote-label]')||[];
+ const ids=M.footnoteIds(a.blocks);
+ for(const label of labels){
+  const id=label.dataset.footnoteLabel,position=ids.indexOf(id);
+  label.textContent='Сноска [^'+id+']'+(position<0?' · нет ссылки в тексте':' · № '+(position+1)+' на сайте');
+ }
+}
+function footnotePanel(a){
+ const panel=E('section','editor-panel footnote-editor');panel.append(E('h2','','Сноски'),E('p','metadata-hint','Поставь курсор в нужном месте текста и нажми «Сноска» над текстовым полем. Метка [^1] в редакторе станет надстрочным номером на сайте. Сноски автоматически появятся в конце статьи.'));
+ const list=E('div','footnote-editor-list');list.id='footnoteList';panel.append(list);
+ renderFootnoteList(a,list);return panel;
+}
+function renderFootnoteList(a,list=$('footnoteList')){
+ if(!list)return;
+ list.replaceChildren();
+ if(!a.footnotes?.length){list.append(E('p','small-status','Сносок пока нет.'));return;}
+ for(const note of a.footnotes){
+  const row=E('div','footnote-editor-row');
+  const box=E('div','footnote-editor-field');
+  const text=area(note.text,'Текст сноски или источник',v=>{note.text=v;changed(a);},3);text.maxLength=50000;
+  const wrap=field(footnoteLabel(a,note.id),text);wrap.querySelector('label').dataset.footnoteLabel=note.id;box.append(wrap);
+  const remove=action('Удалить',()=>{
+   if(!confirm('Удалить эту сноску и все её ссылки в тексте?'))return;
+   const marker='[^'+note.id+']';
+   for(const b of a.blocks)if(typeof b.text==='string')b.text=b.text.split(marker).join('');
+   a.footnotes=a.footnotes.filter(n=>n.id!==note.id);
+   changed(a);renderEditor();
+  },'danger');
+  row.append(box,remove);list.append(row);
+ }
+}
+function insertFootnote(a,t){
+ // Capture the caret before the dialog takes focus. Selected words are retained.
+ const at=t.selectionEnd??t.value.length;
+ const dialog=E('dialog','footnote-dialog');dialog.setAttribute('aria-label','Добавить сноску');
+ const form=E('form'),head=E('h2','','Добавить сноску');
+ const text=area('','Напиши пояснение, источник или библиографическую ссылку',()=>{},5);text.required=true;text.maxLength=50000;
+ const hint=E('p','metadata-hint','Ссылка будет вставлена в указанное место текста; пояснение появится в конце статьи.');
+ const footer=E('div','footnote-dialog-actions'),cancel=action('Отмена',()=>dialog.close(),'secondary'),submit=E('button','','Вставить сноску');submit.type='submit';
+ footer.append(cancel,submit);form.append(head,hint,field('Текст сноски',text),footer);dialog.append(form);document.body.append(dialog);
+ dialog.addEventListener('close',()=>{dialog.remove();if(t.isConnected)t.focus({preventScroll:true});});
+ form.onsubmit=e=>{
+  e.preventDefault();const value=text.value.trim();if(!value){text.focus();return;}if(!isAlive(a)||!t.isConnected){dialog.close();return;}
+  const id=M.nextFootnoteId(a);(a.footnotes??=[]).push({id,text:value});
+  t.setRangeText('[^'+id+']',at,at,'end');t.dispatchEvent(new Event('input',{bubbles:true}));
+  renderFootnoteList(a);dialog.close();
+ };
+ dialog.showModal();text.focus();
 }
 function uploadButton(label,multiple,onFiles){
  const wrap=E('div','media-buttons'),f=E('input');f.type='file';f.accept='image/jpeg,image/png,image/webp,image/gif,image/avif';f.multiple=multiple;f.hidden=true;
@@ -337,3 +392,4 @@ async function init(){
 }
 init();
 })();
+

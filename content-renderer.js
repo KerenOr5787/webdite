@@ -4,24 +4,34 @@
 const M=window.KerenContent;
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
 function safeLink(url){try{const u=new URL(url);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch{return '';}}
-function linked(parent,txt){
+function linkedText(parent,txt){
  const append=(part)=>{if(window.KerenGeo)window.KerenGeo.append(parent,part,'',txt);else parent.append(document.createTextNode(part));};
  const refs=window.KerenRefs?.find(txt)||[];let at=0;
  for(const r of refs){append(txt.slice(at,r.start));const a=el('a','scripture-ref',r.label);const admin=typeof location!=='undefined'&&location.pathname?.endsWith('/admin.html');a.href=(admin?'../site/index.html':'')+window.KerenRefs.href(r);if(admin){a.target='_blank';a.rel='noopener';}parent.append(a);at=r.end;}append(txt.slice(at));
 }
-function inline(parent,txt){
+function linked(parent,txt,notes){
+ if(!notes){linkedText(parent,txt);return;}
+ let at=0;
+ for(const match of String(txt||'').matchAll(/\[\^(\d{1,6})\]/g)){
+  linkedText(parent,txt.slice(at,match.index));
+  if(!notes.ref(parent,match[1]))linkedText(parent,match[0]);
+  at=match.index+match[0].length;
+ }
+ linkedText(parent,txt.slice(at));
+}
+function inline(parent,txt,notes){
  // Deliberately small formatting syntax: **bold**, *italic*, and [label](https://...).
  const pattern=/\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g;
  let at=0;for(const m of String(txt||'').matchAll(pattern)){
-  linked(parent,txt.slice(at,m.index));
-  if(m[1]){const e=el('strong');linked(e,m[1]);parent.append(e);}
-  else if(m[2]){const e=el('em');linked(e,m[2]);parent.append(e);}
+  linked(parent,txt.slice(at,m.index),notes);
+  if(m[1]){const e=el('strong');linked(e,m[1],notes);parent.append(e);}
+  else if(m[2]){const e=el('em');linked(e,m[2],notes);parent.append(e);}
   else{const href=safeLink(m[4]);if(href){const a=el('a','',m[3]);a.href=href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);}else parent.append(document.createTextNode(m[0]));}
   at=m.index+m[0].length;
  }
- linked(parent,String(txt||'').slice(at));
+ linked(parent,String(txt||'').slice(at),notes);
 }
-function textParas(parent,txt){for(const part of String(txt||'').split(/\n\s*\n/)){if(!part.trim())continue;const p=el('p','content-paragraph');inline(p,part);parent.append(p);}}
+function textParas(parent,txt,notes){for(const part of String(txt||'').split(/\n\s*\n/)){if(!part.trim())continue;const p=el('p','content-paragraph');inline(p,part,notes);parent.append(p);}}
 function asset(src,prefix){return M.imageSrc(src)?(src.startsWith('assets/')?(window.KerenPortable?.asset(src)||prefix+src):src):'';}
 function figure(im,prefix='',opts={}){
  const f=el('figure','magazine-photo content-image');
@@ -31,25 +41,66 @@ function figure(im,prefix='',opts={}){
  if(im.caption){const cap=el('figcaption');inline(cap,im.caption);f.append(cap);}
  return f;
 }
-function blocks(root,items,prefix=''){
+function blocks(root,items,prefix='',notes){
  root.replaceChildren();
  for(const b of items){
   if(!M.meaningful(b))continue;
-  if(b.type==='text'){textParas(root,b.text);}
-  else if(b.type==='heading'){const h=el('h2');inline(h,b.text);root.append(h);}
-  else if(b.type==='quote'){const q=el('blockquote','magazine-quote');textParas(q,b.text);if(b.attribution){const cite=el('cite','',b.attribution);q.append(cite);}root.append(q);}
+  if(b.type==='text'){textParas(root,b.text,notes);}
+  else if(b.type==='heading'){const h=el('h2');inline(h,b.text,notes);root.append(h);}
+  else if(b.type==='quote'){const q=el('blockquote','magazine-quote');textParas(q,b.text,notes);if(b.attribution){const cite=el('cite','',b.attribution);q.append(cite);}root.append(q);}
   else if(b.type==='image')root.append(figure(b,prefix,b));
   else if(b.type==='gallery'){const grid=el('div','portrait-row content-gallery');for(const i of b.images)if(asset(i.src,prefix))grid.append(figure(i,prefix,{width:'full'}));root.append(grid);}
-  else if(b.type==='list'){const list=el(b.ordered?'ol':'ul','content-list');for(const line of b.text.split('\n').filter(l=>l.trim())){const li=el('li');inline(li,line.replace(/^\s*[-•]\s+/,'').replace(/^\s*\d+\.\s+/,''));list.append(li);}root.append(list);}
-  else if(b.type==='note'){const note=el('div','magazine-footnotes');textParas(note,b.text);root.append(note);}
+  else if(b.type==='list'){const list=el(b.ordered?'ol':'ul','content-list');for(const line of b.text.split('\n').filter(l=>l.trim())){const li=el('li');inline(li,line.replace(/^\s*[-•]\s+/,'').replace(/^\s*\d+\.\s+/,''),notes);list.append(li);}root.append(list);}
+  else if(b.type==='note'){const note=el('div','magazine-footnotes');textParas(note,b.text,notes);root.append(note);}
  }
+}
+// Anchor clicks are handled locally; changing location.hash would open a different
+// route in the site's navigation system. Keep keyboard navigation and focus intact.
+function footnotesFor(article){
+ const notes=new Map((article.footnotes||[]).map(n=>[n.id,n]));
+ const used=new Map(),prefix='fn-'+article.id+'-';
+ function go(target){
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:'center',behavior:'instant'});
+ }
+ function ref(parent,id){
+  const note=notes.get(id);if(!note?.text.trim())return false;
+  let entry=used.get(id);
+  if(!entry){
+   const num=used.size+1,target=el('li','article-footnote');
+   target.id=prefix+num;target.tabIndex=-1;
+   entry={num,note,target,refs:[],last:null};used.set(id,entry);
+  }
+  const sup=el('sup','footnote-ref'),link=el('a','footnote-link',String(entry.num));
+  link.id=prefix+'ref-'+entry.num+'-'+(entry.refs.length+1);
+  link.href='#'+entry.target.id;link.setAttribute('aria-label','Перейти к сноске '+entry.num);
+  entry.refs.push(link);
+  link.onclick=e=>{e.preventDefault();entry.last=link;go(entry.target);};
+  sup.append(link);parent.append(sup);return true;
+ }
+ function append(root){
+  if(!used.size)return;
+  const section=el('section','article-footnotes');section.setAttribute('aria-label','Сноски');
+  const heading=el('h2','','Сноски');section.append(heading);
+  const list=el('ol','article-footnote-list');
+  for(const entry of used.values()){
+   const {target,note,num,refs}=entry;
+   const text=el('div','footnote-text');textParas(text,note.text);
+   const back=el('a','footnote-back','↩ К тексту');back.href='#'+refs[0].id;
+   back.setAttribute('aria-label','Вернуться к ссылке на сноску '+num);
+   back.onclick=e=>{e.preventDefault();go(entry.last||refs[0]);};
+   target.append(text,back);list.append(target);
+  }
+  section.append(list);root.append(section);
+ }
+ return {ref,append};
 }
 function infoLine(a){let parts=[a.category,a.author].filter(Boolean);if(a.date){const d=new Date(a.date+'T12:00:00');if(!isNaN(d))parts.push(new Intl.DateTimeFormat('ru',{day:'numeric',month:'long',year:'numeric'}).format(d));}return parts.join(' · ');}
 function article(root,a,prefix=''){
  root.replaceChildren();const body=el('article');if(a.category)body.append(el('p','meta reader-status',a.category));body.append(el('h1','',a.title||'Без названия'));
  const author=[a.author?'Автор: '+a.author:'',a.date?new Intl.DateTimeFormat('ru',{day:'numeric',month:'long',year:'numeric'}).format(new Date(a.date+'T12:00:00')):''].filter(Boolean).join(' · ');
  if(author)body.append(el('p','article-author',author));
- const content=el('div','reading-copy magazine-copy');blocks(content,a.blocks,prefix);body.append(content);root.append(body);
+ const content=el('div','reading-copy magazine-copy');const notes=footnotesFor(a);blocks(content,a.blocks,prefix,notes);notes.append(content);body.append(content);root.append(body);
 }
 function card(a,prefix=''){
  const item=el('article','article-preview'+(a.cover?' feature-article':''));
@@ -78,3 +129,4 @@ function answer(root,q){
 }
 window.KerenRender={question,questionCard,answer,el,asset,inline,figure,blocks,article,card,youtube};
 })();
+

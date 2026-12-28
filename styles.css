@@ -627,3 +627,16 @@ footer{background:#fff;border-top:1px solid #dcd8ce}
 .bible-inline-verse{scroll-margin-top:24px}
 .bible-inline-verse.verse-selected{background:#f2e5c8;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 @media(max-width:600px){.bible-continuous-heading{gap:8px;margin-bottom:10px}.bible-continuous-text{max-width:100%;line-height:1.75;text-indent:.7em}.bible-copy-chapter{min-height:44px}}
+
+
+/* Numbered, linked editorial footnotes (separate from legacy note blocks). */
+.footnote-ref{font-size:.72em;line-height:0;vertical-align:super;margin-inline:0 .12em;white-space:nowrap}
+.footnote-link{color:var(--navy,#203d50);font-weight:700;text-decoration:underline;text-decoration-color:#ad946a;text-underline-offset:2px;padding:2px 3px}
+.article-footnotes{border-top:1px solid var(--line,#d9d5cd);margin-top:2.7em;padding-top:1em;font-size:.88em;line-height:1.65}
+.article-footnotes h2{margin:0 0 .8em;font-size:1.3em;color:var(--navy,#203d50)}
+.article-footnote-list{padding-inline-start:1.7em;margin:0}
+.article-footnote{padding:.35em .5em;margin-bottom:.8em;scroll-margin-block:90px;overflow-wrap:anywhere;border-radius:3px}
+.article-footnote::marker{color:var(--navy,#203d50);font-weight:bold}
+.article-footnote p{margin:0 0 .4em;white-space:pre-line}
+.footnote-back{display:inline-block;color:var(--navy,#203d50);font-size:.92em;text-underline-offset:3px}
+.article-footnote:focus,.footnote-link:focus{background:#f6edda;outline:2px solid #ad946a;outline-offset:3px}

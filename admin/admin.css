@@ -78,3 +78,17 @@
 
 .editor-access-note{font-size:14px;line-height:1.55;padding:10px 13px;border-left:3px solid #a58042;background:#fffef8;color:#334b5c;margin:12px 0 17px;}
 #openUpload{display:inline-block;text-decoration:none;}
+
+
+/* Article footnotes */
+.admin-app .format-tools{flex-wrap:wrap}
+.admin-app .footnote-tool{color:#203d50;background:#edf2f3;font-weight:700}
+.footnote-editor-list{display:grid;gap:12px}
+.footnote-editor-row{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--admin-line);border-radius:5px;background:#fafbf9;padding:12px}
+.footnote-editor-field{flex:1;min-width:0}
+.footnote-editor-row .danger{font-size:13px;margin-top:25px}
+.footnote-dialog{width:min(550px,calc(100vw - 24px));max-height:90vh;border:1px solid #a7b4b3;border-radius:8px;padding:22px;background:white;color:var(--admin-ink);font-family:var(--admin-font);overflow:auto}
+.footnote-dialog::backdrop{background:#0d243b66}
+.footnote-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.footnote-dialog textarea{resize:vertical}
+@media(max-width:520px){.footnote-editor-row{flex-direction:column;gap:6px}.footnote-editor-field{width:100%}.footnote-editor-row .danger{margin-top:0;align-self:flex-end}}
