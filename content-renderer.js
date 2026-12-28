@@ -61,5 +61,19 @@ function card(a,prefix=''){
 }
 function youtube(v){const box=el('article','published-video');box.id='video-'+v.id;box.append(el('h3','',v.title));if(v.description){const p=el('p');inline(p,v.description);box.append(p);}const button=el('button','','Смотреть видео');button.type='button';box.append(button);button.onclick=()=>{if(!M.videoId(v.youtubeId))return;const player=el('div','video-player');button.replaceWith(player);window.KerenVideo.mount(player,v.youtubeId,v.title);};return box;}
 function question(q){const box=el('details','qa-item');box.id='answer-'+q.id;box.append(el('summary','',q.title));const content=el('div');textParas(content,q.answer);if(q.author)content.append(el('p','meta',q.author));box.append(content);return box;}
-window.KerenRender={question,el,asset,inline,figure,blocks,article,card,youtube};
+function questionCard(q){
+ const box=el('article','question-card');
+ const link=el('a','question-card-link');link.href='#questions?answer='+encodeURIComponent(q.id);
+ const title=el('h2','question-card-title',q.title);link.append(title);
+ if(q.author)link.append(el('p','question-card-author',q.author));
+ link.append(el('span','question-card-read','Читать ответ →'));
+ box.append(link);return box;
+}
+function answer(root,q){
+ root.replaceChildren();const body=el('article','answer-article');
+ body.append(el('h1','answer-title',q.title));
+ if(q.author)body.append(el('p','article-author',q.author));
+ const copy=el('div','reading-copy answer-copy');textParas(copy,q.answer);body.append(copy);root.append(body);
+}
+window.KerenRender={question,questionCard,answer,el,asset,inline,figure,blocks,article,card,youtube};
 })();

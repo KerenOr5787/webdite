@@ -358,3 +358,24 @@ html[dir=rtl] .main-column{padding-inline:24px 0}
 .atlas-sources p{margin:10px 0 0}
 @media(max-width:650px){#atlasCanvas{height:390px}#atlasPanel .atlas-controls{align-items:stretch}#atlasPanel .atlas-controls label{flex-basis:100%}#atlasPanel .text-size-tools{width:100%}#atlasPanel .text-size-tools button{flex:1}#atlasPanel .atlas-legend{gap:4px 12px;font-size:12px}.atlas-place-detail{padding:10px 12px}.atlas-places .atlas-place{font-size:.85rem}}
 @media(max-width:360px){#atlasCanvas{height:330px}}
+
+/* Published question cards and dedicated answer reader */
+#publishedQuestions.question-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0 24px}
+.question-card{min-width:0;display:flex;background:#fff;border:1px solid #d8d9d4;border-top:3px solid #b99961;border-radius:3px;overflow-wrap:anywhere;transition:border-color .15s,background .15s}
+.question-card:hover,.question-card:focus-within{background:#fbf9f3;border-color:#a1773d}
+.question-card-link{display:flex;flex-direction:column;width:100%;min-height:128px;padding:15px 16px 13px;text-decoration:none;color:var(--navy);gap:9px}
+.question-card-link:focus-visible{outline:3px solid #bc8b40;outline-offset:-4px}
+.question-card-title{font-size:clamp(1rem,1.45vw,1.18rem);line-height:1.34;color:var(--navy);margin:0;overflow-wrap:anywhere;hyphens:auto}
+.question-card-link:hover .question-card-title{text-decoration:underline;text-underline-offset:3px}
+.question-card-author{color:#686259;font-size:.79rem;margin:0;line-height:1.4;overflow-wrap:anywhere}
+.question-card-read{font-size:.83rem;font-weight:bold;color:#775b30;margin-top:auto}
+.question-empty{grid-column:1/-1;margin:0}
+.question-pager{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 25px;font-size:.92rem}
+.question-page-link{padding:6px 11px;border:1px solid var(--line);border-radius:3px;text-decoration:none;font-weight:bold}
+.question-page-count{color:#666}
+.question-reader .answer-title{overflow-wrap:anywhere}
+.question-reader .answer-copy{white-space:pre-line;overflow-wrap:anywhere}
+.question-reader .answer-copy p{white-space:pre-line}
+.question-reader .question-back-bottom{display:inline-block;padding-top:16px;margin-top:28px;border-top:1px solid var(--line);width:100%}
+@media(max-width:1100px) and (min-width:851px){#publishedQuestions.question-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#publishedQuestions.question-grid{grid-template-columns:1fr;gap:10px;margin:12px 0 20px}.question-card-title{font-size:1.08rem}.question-card-link{min-height:0;padding:14px;gap:7px}.question-card-read{margin-top:4px}}

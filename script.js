@@ -183,16 +183,36 @@ window.addEventListener('resize',()=>resize(preferredWidth,false));
 // Published content only. The private editor never shares its draft storage here.
 const model=window.KerenContent,render=window.KerenRender;
 let content=model.EMPTY,contentSignature='';
+const QUESTIONS_PER_PAGE=6;
+function questionsPage(params){const total=Math.max(1,Math.ceil((content.questions||[]).length/QUESTIONS_PER_PAGE));return Math.max(1,Math.min(total,parseInt(params.get('page')||'1',10)||1));}
+function questionsHref(page){return '#questions'+(page>1?'?page='+page:'');}
+function renderQuestionList(params=new URLSearchParams(location.hash.split('?')[1]||'')){
+ const all=content.questions||[],page=questionsPage(params),pages=Math.max(1,Math.ceil(all.length/QUESTIONS_PER_PAGE)),grid=$('publishedQuestions'),pager=$('questionPager');
+ grid.replaceChildren();pager.replaceChildren();
+ if(!all.length)grid.append(make('p','muted question-empty','Опубликованных ответов пока нет.'));
+ else for(const q of all.slice((page-1)*QUESTIONS_PER_PAGE,page*QUESTIONS_PER_PAGE))grid.append(render.questionCard(q));
+ pager.hidden=pages<=1;
+ if(pages>1){
+  if(page>1){const prev=make('a','question-page-link','← Предыдущие');prev.href=questionsHref(page-1);pager.append(prev);}
+  pager.append(make('span','question-page-count','Страница '+page+' из '+pages));
+  if(page<pages){const next=make('a','question-page-link','Следующие →');next.href=questionsHref(page+1);pager.append(next);}
+ }
+}
+function renderQuestionAnswer(id){
+ const all=content.questions||[],index=all.findIndex(q=>q.id===id),item=all[index],back=questionsHref(index>=0?Math.floor(index/QUESTIONS_PER_PAGE)+1:1);
+ $('questionBack').href=back;$('questionBackBottom').href=back;
+ if(item)render.answer($('questionBody'),item);else $('questionBody').replaceChildren(make('h1','','Ответ не найден'),make('p','','Возможно, ответ ещё не опубликован или был снят с публикации.'));
+ return item;
+}
 function renderPublished(data){
  content=data;contentSignature=JSON.stringify(data);
- const articles=$('articleList'),videos=$('publishedVideos'),questions=$('publishedQuestions');
- articles.replaceChildren();videos.replaceChildren();questions.replaceChildren();
+ const articles=$('articleList'),videos=$('publishedVideos');
+ articles.replaceChildren();videos.replaceChildren();
  for(const a of data.articles)articles.append(render.card(a));
  if(!data.articles.length)articles.append(make('p','muted','Пока нет опубликованных статей.'));
  for(const v of data.videos)videos.append(render.youtube(v));
  if(!data.videos.length)videos.append(make('p','muted','Пока нет опубликованных видеозаписей.'));
- for(const q of data.questions||[])questions.append(render.question(q));
- if(!(data.questions||[]).length)questions.append(make('p','muted','Опубликованных ответов пока нет.'));
+ renderQuestionList();
 }
 try{renderPublished(model.publicData(window.KEREN_CONTENT||model.EMPTY));}catch{ $('articleList').append(make('p','status','Не удалось загрузить материалы сайта.')); }
 let refreshing=false,lastRefresh=0;
@@ -208,7 +228,7 @@ async function refreshPublished(force=false){
   if(!match)throw Error('Invalid content file');
   const fresh=model.publicData(JSON.parse(match[1]));
   if(JSON.stringify(fresh)!==contentSignature){
-   renderPublished(fresh);const route=location.hash.slice(1).split('?')[0];if(route.startsWith('article-')||route==='search')syncArticleRoute();
+   renderPublished(fresh);const route=location.hash.slice(1).split('?')[0];if(route.startsWith('article-')||route==='questions'||route==='search')syncArticleRoute();
   }
  }catch{ /* Keep the last usable published copy, including for temporary network problems. */ }
  finally{clearTimeout(timeout);refreshing=false;}
@@ -223,9 +243,12 @@ $('siteSearchForm').onsubmit=e=>{e.preventDefault();const q=siteSearch.value.tri
 function syncArticleRoute(){
  const [raw,query='']=location.hash.slice(1).split('?'),params=new URLSearchParams(query),route=raw==='bible'?'scriptures':raw||'home';
  const articleRoute=route.startsWith('article-'),article=articleRoute?content.articles.find(a=>a.id===route.slice(8)):null;
+ const answerRoute=route==='questions'&&params.has('answer'),answer=answerRoute?renderQuestionAnswer(params.get('answer')):null;
  const home=['home','about'].includes(route)||(!articleRoute&&!['questions','articles','journals','videos','scriptures','quiz','calendar','search'].includes(route));
  for(const id of ['home','about'])$(id).hidden=!home;
- for(const id of ['questions','articles','journals','videos','quiz','search'])$(id).hidden=route!==id;
+ for(const id of ['questions','articles','journals','videos','quiz','search'])$(id).hidden=route!==id||(id==='questions'&&answerRoute);
+ $('questionReader').hidden=!answerRoute;
+ if(route==='questions'&&!answerRoute)renderQuestionList(params);
  $('articleReader').hidden=!articleRoute;$('bible').hidden=route!=='scriptures';
  $('layout').classList.toggle('calendar-page',route==='calendar');
  if(articleRoute){if(article)render.article($('articleBody'),article);else $('articleBody').replaceChildren(make('h1','','Статья не найдена'),make('p','','Возможно, она ещё не опубликована или была снята с публикации.'));}
@@ -236,9 +259,10 @@ function syncArticleRoute(){
  const navRoute=home?'home':articleRoute?'articles':route;
  $('layout').dataset.route=navRoute;
  const label={questions:'Ответы на вопросы',articles:'Статьи',journals:'Архив журнала',videos:'Видеозаписи',scriptures:'Писания',quiz:'Библейская викторина',calendar:'Календарь',search:'Поиск'}[navRoute];
- document.title=(article?.title||label)?(article?.title||label)+' — קרן אור':'קרן אור — Кэрэн Ор · Луч Света';
+ const pageTitle=article?.title||answer?.title||label;
+ document.title=pageTitle?pageTitle+' — קרן אור':'קרן אור — Кэрэн Ор · Луч Света';
  document.querySelectorAll('#mainNav a').forEach(a=>{if(a.hash==='#'+navRoute)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- requestAnimationFrame(()=>{const target=route==='about'?$('about'):route==='questions'?$('questions'):articleRoute?$('articleReader'):route==='scriptures'?$('bible'):home?$('home'):$(route);if(window.innerWidth<=850&&route!=='about'&&route!=='questions'){window.scrollTo(0,0);}else target?.scrollIntoView({block:'start',behavior:'auto'});if(route==='videos'&&params.get('video'))document.getElementById('video-'+params.get('video'))?.scrollIntoView({block:'center'});if(route==='questions'&&params.get('answer')){const item=document.getElementById('answer-'+params.get('answer'));if(item){item.open=true;item.scrollIntoView({block:'center'});}}});
+ requestAnimationFrame(()=>{const target=route==='about'?$('about'):answerRoute?$('questionReader'):route==='questions'?$('questions'):articleRoute?$('articleReader'):route==='scriptures'?$('bible'):home?$('home'):$(route);if(window.innerWidth<=850&&route!=='about'&&route!=='questions'){window.scrollTo(0,0);}else target?.scrollIntoView({block:'start',behavior:'auto'});if(route==='videos'&&params.get('video'))document.getElementById('video-'+params.get('video'))?.scrollIntoView({block:'center'});});
 }
 window.addEventListener('hashchange',syncArticleRoute);
 resize(preferredWidth,false);applyLanguage();loadTimes();syncArticleRoute();refreshPublished(true);
