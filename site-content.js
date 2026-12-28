@@ -233,6 +233,34 @@ window.KEREN_CONTENT = {
   "videos": [],
   "questions": [
     {
+      "id": "a-7bf77f09-ed8a-4d8a-b088-37933d4ddf94",
+      "title": "ывпывпывпывпывпывп",
+      "answer": "ывпывпывпывпывпывп",
+      "author": "",
+      "status": "published"
+    },
+    {
+      "id": "a-e7bc22cf-c932-4e0e-9a97-2651f2d88d68",
+      "title": "ывпывпывпывпывп",
+      "answer": "ывпывпывпывпывп",
+      "author": "",
+      "status": "published"
+    },
+    {
+      "id": "a-1c7d0cac-f3ef-4d80-b9ad-6d66ee7a918c",
+      "title": "ыпывпывп",
+      "answer": "ывпыпывпывпывп",
+      "author": "",
+      "status": "published"
+    },
+    {
+      "id": "a-2cd69aea-c7c2-44b5-884e-7b6202422cea",
+      "title": "ыпывпывп",
+      "answer": "ывпыпыпывп",
+      "author": "",
+      "status": "published"
+    },
+    {
       "id": "a-ebdd77e5-6542-4506-b94f-4a1db7336569",
       "title": "васеппппиротьл",
       "answer": "угигширвимы",
