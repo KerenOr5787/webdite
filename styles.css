@@ -558,3 +558,55 @@ footer{background:#fff;border-top:1px solid #dcd8ce}
 #atlasPlaceSection .atlas-place-detail{margin:0 0 10px}
 #atlasPlaceSection .atlas-places{margin-top:0}
 @media(max-width:650px){.atlas-viewer{max-height:65vh;max-height:65dvh}.atlas-pdf{height:58vh;min-height:320px}#atlasPanel .atlas-caption{font-size:.84rem}.atlas-credit{font-size:.74rem}}
+
+/* Full reading width beyond the home page, retaining the separate calendar. */
+.page-layout:not(.calendar-page):not([data-route="home"]){grid-template-columns:minmax(0,1fr);padding-inline:clamp(12px,2vw,32px)}
+.page-layout:not(.calendar-page):not([data-route="home"]) .main-column{padding-inline:0}
+.page-layout:not(.calendar-page):not([data-route="home"]) .resize-handle,
+.page-layout:not(.calendar-page):not([data-route="home"]) .calendar-sidebar{display:none}
+@media(max-width:850px){.page-layout[data-route="home"]:not(.calendar-page) .calendar-sidebar{display:block;width:100%;max-width:none}}
+.bible-parallel th.bible-number{width:76px;white-space:nowrap;overflow-wrap:normal;word-break:normal;padding-inline:7px}
+.bible-grid .bible-parallel{min-width:calc(76px + var(--columns)*220px)}
+#bibleText[data-mode=stacked] .bible-parallel{min-width:0}
+.geo-ref{color:inherit;text-decoration:underline dotted #708767;text-underline-offset:3px}
+.geo-ref:hover,.geo-ref:focus-visible{color:#285f52;text-decoration:underline solid #285f52}
+.atlas-map-stage{position:relative;width:100%;max-width:none}
+.atlas-map-stage .atlas-image{width:100%;max-width:none;display:block}
+.atlas-marker{position:absolute;z-index:2;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none;filter:drop-shadow(0 2px 3px #0007)}
+.atlas-marker span{background:#fff;color:#203d50;font-weight:700;font-size:clamp(12px,1.4vw,18px);line-height:1.25;padding:5px 9px;border:2px solid #b33d32;border-radius:4px;white-space:nowrap}
+.atlas-marker i{height:20px;width:20px;background:#b33d32;border:2px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);margin-top:-2px}
+.atlas-marker i::after{content:'';position:absolute;inset:5px;border-radius:50%;background:white}
+.atlas-map-stage:has(.atlas-image[hidden]){display:none}
+.scroll-top{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:60;width:48px;height:48px;border-radius:6px;background:#203d50;color:#fff;box-shadow:0 3px 11px #13253240;display:grid;place-items:center;font-size:25px;line-height:1;padding:0}
+
+/* Editorial video page. The original uploaded videos remain untouched. */
+#videoSpotlight{scroll-margin-top:16px}
+.video-spotlight-layout{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(250px,1fr);gap:clamp(20px,3vw,44px);align-items:start;margin-bottom:30px}
+.video-feature{min-width:0}
+.video-thumb{display:block;position:relative;width:100%;aspect-ratio:16/9;border:0;border-radius:3px;padding:0;overflow:hidden;background:#182f40;color:#fff;cursor:pointer;box-shadow:0 1px 3px #16222d20}
+.video-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:34px;padding-left:3px;border-radius:5px;color:white;background:#162b3cdd;font-size:18px;line-height:1;box-shadow:0 1px 6px #0005}
+.video-thumb:hover .video-play,.video-thumb:focus-visible .video-play{background:#a82a2a}
+.video-feature-thumb .video-play{width:70px;height:49px;font-size:25px}
+.video-feature-title{font-size:clamp(1.35rem,2vw,1.75rem);margin:.65em 0 .35em;color:#203d50;overflow-wrap:anywhere}
+.video-feature-description{margin:.35em 0;overflow-wrap:anywhere}
+.video-secondary-heading{font-size:1rem;color:var(--theme-ink);margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid var(--theme-accent)}
+.video-secondary{display:grid;grid-template-columns:minmax(100px,42%) minmax(0,1fr);align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--theme-line)}
+.video-secondary-title{font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.video-secondary .video-play{width:32px;height:25px;font-size:13px}
+.video-channel-invite{display:flex;align-items:center;justify-content:space-between;gap:20px;background:#edf2f4;border-left:4px solid #203d50;padding:clamp(18px,3vw,34px);margin:22px 0 34px}
+.video-channel-invite h3{font-size:1.35rem;color:#203d50;margin:0 0 8px}
+.video-channel-invite p{margin:0 0 16px}.video-channel-qr{flex:none}.video-channel-qr img{display:block;width:100px;height:100px;background:white;padding:5px}
+.video-list-heading{font-size:1.4rem;margin:0 0 16px;color:var(--theme-ink);border-bottom:1px solid var(--theme-line);padding-bottom:8px}
+.video-library{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:24px}
+.video-library-card{min-width:0;border-bottom:1px solid var(--theme-line);padding-bottom:14px}
+.video-library-card h4{font-size:1.08rem;margin:9px 0 4px;line-height:1.4}
+.video-library-card h4 a{text-decoration:none}
+.video-library-description{font-size:.9rem;color:#50595e;margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.video-url-details{margin-top:30px;border-top:1px solid var(--theme-line);padding-top:12px}.video-url-details summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.quiz-proof{margin:0;padding:16px 20px;border-left:3px solid #8196b2;background:#f0f3f7;width:100%;max-width:54rem}
+.quiz-proof p{margin:0 0 10px;line-height:1.65}.quiz-proof .muted{display:block;margin-top:5px}
+@media(max-width:850px){.video-spotlight-layout{grid-template-columns:1fr;gap:14px}.video-secondary-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.video-secondary-heading{grid-column:1/-1}.video-secondary{grid-template-columns:1fr;padding:0 0 10px}.scroll-top{width:44px;height:44px}.bible-parallel th.bible-number{width:70px}.bible-grid .bible-parallel{min-width:calc(70px + var(--columns)*220px)}}
+@media(max-width:440px){.video-channel-invite{align-items:flex-start}.video-channel-qr img{width:70px;height:70px}.video-secondary-title{font-size:.95rem}.video-library{grid-template-columns:1fr}.scroll-top{right:12px;bottom:12px}}
+
+.geo-word-group{display:inline-flex;align-items:baseline;gap:2px;white-space:nowrap}.geo-word-pin{font:700 .75em sans-serif;color:#426950;text-decoration:none}.geo-word-pin:focus-visible,.geo-word-pin:hover{color:#b33d32}

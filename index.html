@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="קרן אור — Кэрэн Ор · Луч Света — статьи, ответы и еврейский календарь.">
   <title>קרן אור — Кэрэн Ор · Луч Света</title>
-  <link rel="stylesheet" href="styles.css?v=20261228-historical-atlas">
+  <link rel="stylesheet" href="styles.css?v=20261228-geo-video">
   <link rel="icon" href="assets/logo.webp" type="image/webp">
   <script defer src="translations.js"></script>
   <script defer src="calendar.js"></script>
@@ -14,18 +14,20 @@
   <script defer src="site-content.js"></script>
   <script defer src="references.js"></script>
   <script defer src="video.js"></script>
-  <script defer src="content-renderer.js?v=20261228-questions"></script>
+  <script defer src="content-renderer.js?v=20261228-geo"></script>
   <script defer src="assets/journals/catalog.js"></script>
   <script defer src="journals.js"></script>
   <script defer src="scriptures/catalog.js"></script>
   <script defer src="corpus.js"></script>
   <script defer src="assets/atlas/catalog.js?v=20261228-historical"></script>
   <script defer src="asset-packs.js"></script>
-  <script defer src="atlas.js?v=20261228-historical"></script>
-  <script defer src="bible.js"></script>
-  <script defer src="quiz.js"></script>
+  <script defer src="geo.js?v=20261228-geo"></script>
+  <script defer src="atlas.js?v=20261228-geo"></script>
+  <script defer src="bible.js?v=20261228-geo"></script>
+  <script defer src="quiz-bank.js?v=20261228-advanced"></script>
+  <script defer src="quiz.js?v=20261228-advanced"></script>
   <script defer src="search.js"></script>
-  <script defer src="script.js?v=20261228-question-archive"></script>
+  <script defer src="script.js?v=20261228-geo-video"></script>
 </head>
 <body>
   <header class="site-header">
@@ -106,18 +108,21 @@
       </section>
       <section class="section" id="videos" hidden>
         <h2>Видеозаписи</h2>
-        <div id="publishedVideos" class="published-videos"></div>
-        <p>Видеоматериалы проекта на YouTube.</p>
-        <div class="video-actions">
-          <a class="action-link" href="https://youtube.com/@truefoundationoffaith/videos" target="_blank" rel="noopener noreferrer">Смотреть видео на канале</a>
-          <a href="https://telegram.me/+1RLTh_zvhz02Y2My" target="_blank" rel="noopener noreferrer">Telegram</a>
-        </div>
+        <div id="videoSpotlight"></div>
+        <section class="video-channel-invite" aria-label="YouTube-канал проекта">
+          <div><h3>Продолжим исследовать Писание вместе</h3><p>Подписывайтесь на наш YouTube-канал, чтобы не пропустить новые видеозаписи.</p><a class="action-link" href="https://youtube.com/@truefoundationoffaith/videos" target="_blank" rel="noopener noreferrer">Перейти на YouTube →</a></div>
+          <a href="https://youtube.com/@truefoundationoffaith/videos" target="_blank" rel="noopener noreferrer" class="video-channel-qr"><img src="assets/qr-youtube.webp" alt="QR-код YouTube-канала" width="120" height="120" loading="lazy"></a>
+        </section>
+        <h3 class="video-list-heading">Все видеозаписи</h3>
+        <div id="publishedVideos" class="published-videos video-library"></div>
+        <details class="video-url-details"><summary>Открыть другое видео по ссылке</summary>
         <form id="videoForm" class="video-form">
           <label for="videoUrl">Открыть видео с YouTube</label>
           <div class="field-row"><input type="url" id="videoUrl" placeholder="Ссылка на видео" required><button type="submit">Открыть</button></div>
           <p class="status" id="videoStatus" aria-live="polite"></p>
         </form>
         <div id="videoPlayer" class="video-player" hidden></div>
+        </details>
       </section>
       <section class="section article-reader" id="articleReader" hidden>
         <a href="#articles" class="reader-back">← К статьям</a>
@@ -175,7 +180,7 @@
           <button id="atlasRetry" type="button" class="secondary" hidden>Загрузить ещё раз</button>
           <div class="atlas-viewer" id="atlasViewport" tabindex="0" aria-label="Историческая карта. Используйте прокрутку или кнопки масштаба">
             <img id="atlasPreview" class="atlas-preview" alt="" hidden>
-            <img id="atlasImage" class="atlas-image" alt="" decoding="async" draggable="false" referrerpolicy="no-referrer" hidden>
+            <div id="atlasMapStage" class="atlas-map-stage"><img id="atlasImage" class="atlas-image" alt="" decoding="async" draggable="false" referrerpolicy="no-referrer" hidden><div id="atlasMarker" class="atlas-marker" role="img" aria-label="Выбранное место на карте" hidden><span></span><i aria-hidden="true"></i></div></div>
             <iframe id="atlasPdf" class="atlas-pdf" title="Историческая карта PDF" loading="lazy" referrerpolicy="no-referrer" hidden></iframe>
           </div>
           <p id="atlasCredit" class="atlas-credit"></p>
@@ -250,5 +255,6 @@
       <a href="https://telegram.me/+1RLTh_zvhz02Y2My" target="_blank" rel="noopener noreferrer" class="qr-link"><img src="assets/qr-telegram.webp" alt="QR-код Telegram" loading="lazy" width="132" height="132"><span>Telegram</span></a>
     </div>
     <span lang="he" dir="rtl">קרן אור</span> <span data-i18n="copyright">© קרן אור · Все права защищены</span><a href="#home" data-i18n="backTop">Наверх ↑</a></footer>
+<button type="button" id="scrollTop" class="scroll-top" aria-label="Вернуться к началу страницы" title="Наверх" hidden>↑</button>
 </body>
 </html>

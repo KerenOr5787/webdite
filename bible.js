@@ -65,7 +65,9 @@ async function wordDetails(w,lang,key){
 }
 function wordButton(w,lang,key){
  const btn=make('button','bible-word',w[0]);btn.type='button';
- btn.addEventListener('mouseenter',()=>showTooltip(btn,w,lang));btn.addEventListener('mouseleave',hideTooltip);btn.addEventListener('focus',()=>showTooltip(btn,w,lang));btn.addEventListener('blur',hideTooltip);btn.onclick=()=>wordDetails(w,lang,key);return btn;
+ btn.addEventListener('mouseenter',()=>showTooltip(btn,w,lang));btn.addEventListener('mouseleave',hideTooltip);btn.addEventListener('focus',()=>showTooltip(btn,w,lang));btn.addEventListener('blur',hideTooltip);btn.onclick=()=>wordDetails(w,lang,key);
+ const loc=window.KerenGeo?.original(w[3],w[0],current());if(!loc)return btn;
+ const group=make('span','geo-word-group');const pin=make('a','geo-word-pin','⌖');pin.href=window.KerenGeo.href(loc);pin.title='Показать на карте: '+loc.name;pin.setAttribute('aria-label',pin.title);group.append(btn,pin);return group;
 }
 function renderVerses(target,verses,lang,key,wr={}){
  target.replaceChildren();
@@ -79,7 +81,7 @@ function renderVerses(target,verses,lang,key,wr={}){
    for(const w of words){const index=body.indexOf(w[0],at);if(index<at||!w[0]){matched=false;break;}parts.push(body.slice(at,index),w);at=index+w[0].length;}
    if(matched){parts.push(body.slice(at));for(const x of parts)p.append(typeof x==='string'?document.createTextNode(x):wordButton(x,lang,key));}
    else{p.append(document.createTextNode(body));const row=make('span','word-token-row');row.setAttribute('aria-label','Разбор слов');for(const w of words)row.append(wordButton(w,lang,key),document.createTextNode(' '));p.append(row);}
-  }else p.append(document.createTextNode(body||'—'));
+  }else if(lang==='ru'&&window.KerenGeo)window.KerenGeo.append(p,body||'—',current());else p.append(document.createTextNode(body||'—'));
   target.append(p);
  }
 }
@@ -166,7 +168,7 @@ function showConcordancePage(){
  const out=$('concordanceResults');out.replaceChildren();const n=concordanceResults.length,per=50,pages=Math.max(1,Math.ceil(n/per));
  const start=concordancePage*per,end=Math.min(start+per,n);$('concordanceCount').textContent=n?'Найдено: '+n+' · показано '+(start+1)+'–'+end:'Совпадений не найдено.';
  for(const r of concordanceResults.slice(start,end)){
- const a=make('a','verse-result-ref',C.title(r.book)+' '+r.chapter+':'+r.verse);a.href=chapterRoute(r.book,r.chapter,r.verse,r.edition);const li=make('article','verse-result');li.append(a,make('p','',r.text));out.append(li);}
+ const a=make('a','verse-result-ref',C.title(r.book)+' '+r.chapter+':'+r.verse);a.href=chapterRoute(r.book,r.chapter,r.verse,r.edition);const li=make('article','verse-result');const copy=make('p');if(window.KerenGeo&&EDITIONS[r.edition]?.lang==='ru')window.KerenGeo.append(copy,r.text,r.book);else copy.textContent=r.text;li.append(a,copy);out.append(li);}
  $('concordancePager').hidden=pages<=1;$('concordancePrev').disabled=concordancePage===0;$('concordanceNext').disabled=concordancePage+1>=pages;$('concordancePage').textContent=(concordancePage+1)+' / '+pages;
 }
 async function runConcordance(){
@@ -200,7 +202,7 @@ function init(){
  window.addEventListener('scroll',hideTooltip,{passive:true});window.addEventListener('resize',hideTooltip);
 }
 function open(params=new URLSearchParams()){
- init();if(params.get('tab')==='atlas'){setTab('atlas');window.KerenAtlas.open(params.get('map'));return;}if(params.get('tab')==='concordance'){setTab('concordance');if(EDITIONS[params.get('edition')])$('concordanceEdition').value=params.get('edition');concordanceBooks();if(params.has('q')){$('concordanceQuery').value=params.get('q');runConcordance();}return;}
+ init();if(params.get('tab')==='atlas'){setTab('atlas');window.KerenAtlas.open(params.get('map'),params.get('place'));return;}if(params.get('tab')==='concordance'){setTab('concordance');if(EDITIONS[params.get('edition')])$('concordanceEdition').value=params.get('edition');concordanceBooks();if(params.has('q')){$('concordanceQuery').value=params.get('q');runConcordance();}return;}
  setTab('reader');const b=params.get('book'),key=params.get('edition');if(b&&BOOKS.some(x=>x.id===b))$('bibleBook').value=b;
  if(key&&EDITIONS[key]&&C.available(key,current()))setChecked([...new Set([key,...checked().filter(k=>C.available(k,current()))])]);else if(key&&b&&!checked().some(k=>C.available(k,current())))setChecked(Object.keys(EDITIONS).filter(k=>C.available(k,current())).slice(0,1));else if(b){const keys=checked(),group=BOOKS.find(x=>x.id===current())?.group;if(group==='nt'&&keys.some(k=>['wlc','rahlfs-lxx'].includes(k)))setChecked([...keys.filter(k=>!['wlc','rahlfs-lxx'].includes(k)),'nestle1904']);else if(group==='ot'&&keys.includes('nestle1904'))setChecked([...keys.filter(k=>k!=='nestle1904'),'wlc','rahlfs-lxx']);}
  activeVerse=params.get('verse')||'';activeEndVerse=params.get('end')||'';buildChapters(params.get('chapter')||$('bibleChapter').value||1);render();

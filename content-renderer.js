@@ -5,8 +5,9 @@ const M=window.KerenContent;
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;};
 function safeLink(url){try{const u=new URL(url);return ['https:','http:'].includes(u.protocol)?u.href:'';}catch{return '';}}
 function linked(parent,txt){
+ const append=(part)=>{if(window.KerenGeo)window.KerenGeo.append(parent,part,'',txt);else parent.append(document.createTextNode(part));};
  const refs=window.KerenRefs?.find(txt)||[];let at=0;
- for(const r of refs){parent.append(document.createTextNode(txt.slice(at,r.start)));const a=el('a','scripture-ref',r.label);const admin=typeof location!=='undefined'&&location.pathname?.endsWith('/admin.html');a.href=(admin?'../site/index.html':'')+window.KerenRefs.href(r);if(admin){a.target='_blank';a.rel='noopener';}parent.append(a);at=r.end;}parent.append(document.createTextNode(txt.slice(at)));
+ for(const r of refs){append(txt.slice(at,r.start));const a=el('a','scripture-ref',r.label);const admin=typeof location!=='undefined'&&location.pathname?.endsWith('/admin.html');a.href=(admin?'../site/index.html':'')+window.KerenRefs.href(r);if(admin){a.target='_blank';a.rel='noopener';}parent.append(a);at=r.end;}append(txt.slice(at));
 }
 function inline(parent,txt){
  // Deliberately small formatting syntax: **bold**, *italic*, and [label](https://...).

@@ -209,13 +209,37 @@ function renderQuestionAnswer(id){
  if(item)render.answer($('questionBody'),item);else $('questionBody').replaceChildren(make('h1','','Ответ не найден'),make('p','','Возможно, ответ ещё не опубликован или был снят с публикации.'));
  return item;
 }
+let spotlightId=null;
+function thumb(v,cls=''){
+ const button=make('button','video-thumb '+cls);button.type='button';button.setAttribute('aria-label','Воспроизвести: '+v.title);
+ const img=make('img');img.src='https://i.ytimg.com/vi/'+v.youtubeId+'/hqdefault.jpg';img.alt='';img.loading='lazy';img.decoding='async';img.onerror=()=>{img.hidden=true;button.classList.add('thumbnail-missing');};
+ const play=make('span','video-play','▶');play.setAttribute('aria-hidden','true');button.append(img,play);return button;
+}
+function chooseVideo(v,play=true){
+ if(!v)return;
+ const hash='#videos?video='+encodeURIComponent(v.id);
+ if(location.hash!==hash){location.hash=hash;}else renderVideoSpotlight(v.id,play);
+}
+function renderVideoSpotlight(id,play=false){
+ const target=$('videoSpotlight'),list=content.videos.filter(v=>model.videoId(v.youtubeId));
+ target.replaceChildren();if(!list.length){target.append(make('p','muted','Пока нет опубликованных видеозаписей.'));return;}
+ const v=list.find(v=>v.id===id)||list[0];spotlightId=v.id;
+ const layout=make('div','video-spotlight-layout'),main=make('article','video-feature'),frame=make('div','feature-player');
+ const preview=thumb(v,'video-feature-thumb');preview.onclick=()=>{const player=make('div','video-player');frame.replaceChildren(player);window.KerenVideo.mount(player,v.youtubeId,v.title);};frame.append(preview);
+ main.append(frame,make('h3','video-feature-title',v.title));if(v.description){const p=make('p','video-feature-description');render.inline(p,v.description);main.append(p);}
+ layout.append(main);
+ const others=list.filter(x=>x.id!==v.id).slice(0,5);if(others.length){const side=make('div','video-secondary-list');side.append(make('h3','video-secondary-heading','Другие видеозаписи'));for(const o of others){const row=make('article','video-secondary');const pic=thumb(o);pic.onclick=()=>chooseVideo(o);const link=make('a','video-secondary-title',o.title);link.href='#videos?video='+encodeURIComponent(o.id);row.append(pic,link);side.append(row);}layout.append(side);}
+ target.append(layout);if(play)preview.click();
+}
+function videoLibrary(v){const box=make('article','video-library-card');box.id='video-'+v.id;const pic=thumb(v);pic.onclick=()=>chooseVideo(v);const title=make('h4'),a=make('a','',v.title);a.href='#videos?video='+encodeURIComponent(v.id);title.append(a);box.append(pic,title);if(v.description){const p=make('p','video-library-description');p.textContent=v.description;box.append(p);}return box;}
 function renderPublished(data){
  content=data;contentSignature=JSON.stringify(data);
  const articles=$('articleList'),videos=$('publishedVideos');
  articles.replaceChildren();videos.replaceChildren();
  for(const a of data.articles)articles.append(render.card(a));
  if(!data.articles.length)articles.append(make('p','muted','Пока нет опубликованных статей.'));
- for(const v of data.videos)videos.append(render.youtube(v));
+ for(const v of data.videos.filter(v=>model.videoId(v.youtubeId)))videos.append(videoLibrary(v));
+ renderVideoSpotlight(spotlightId);
  if(!data.videos.length)videos.append(make('p','muted','Пока нет опубликованных видеозаписей.'));
  renderQuestionList();
 }
@@ -256,9 +280,11 @@ function syncArticleRoute(){
  if(route==='questions'&&!answerRoute)renderQuestionList(params);
  $('articleReader').hidden=!articleRoute;$('bible').hidden=route!=='scriptures';
  $('layout').classList.toggle('calendar-page',route==='calendar');
+ $('calendar').hidden=!home&&route!=='calendar';$('resizeHandle').hidden=!home;
  if(articleRoute){if(article)render.article($('articleBody'),article);else $('articleBody').replaceChildren(make('h1','','Статья не найдена'),make('p','','Возможно, она ещё не опубликована или была снята с публикации.'));}
  if(route==='scriptures')window.KerenBible?.open(params);
  if(route==='quiz')window.KerenQuiz?.open(params);
+ if(route==='videos')renderVideoSpotlight(params.get('video'),params.has('video'));
  if(route==='journals')window.KerenJournals?.open(params);
  if(route==='search'){siteSearch.value=params.get('q')||'';window.KerenSearch?.open(siteSearch.value,content);}
  const navRoute=home?'home':articleRoute?'articles':route;
@@ -267,10 +293,12 @@ function syncArticleRoute(){
  const pageTitle=article?.title||answer?.title||label;
  document.title=pageTitle?pageTitle+' — קרן אור':'קרן אור — Кэрэн Ор · Луч Света';
  document.querySelectorAll('#mainNav a').forEach(a=>{if(a.hash==='#'+navRoute)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- requestAnimationFrame(()=>{const target=route==='about'?$('about'):answerRoute?$('questionReader'):route==='questions'?(params.has('page')&&!$('questionArchive').hidden?$('questionArchive'):$('questions')):articleRoute?$('articleReader'):route==='scriptures'?$('bible'):home?$('home'):$(route);if(window.innerWidth<=850&&route!=='about'&&route!=='questions'){window.scrollTo(0,0);}else target?.scrollIntoView({block:'start',behavior:'auto'});if(route==='videos'&&params.get('video'))document.getElementById('video-'+params.get('video'))?.scrollIntoView({block:'center'});});
+ requestAnimationFrame(()=>{const target=route==='about'?$('about'):answerRoute?$('questionReader'):route==='questions'?(params.has('page')&&!$('questionArchive').hidden?$('questionArchive'):$('questions')):articleRoute?$('articleReader'):route==='scriptures'?$('bible'):home?$('home'):$(route);if(window.innerWidth<=850&&route!=='about'&&route!=='questions'){window.scrollTo(0,0);}else target?.scrollIntoView({block:'start',behavior:'auto'});if(route==='videos'&&params.get('video'))$('videoSpotlight').scrollIntoView({block:'start',behavior:'auto'});});
 }
 window.addEventListener('hashchange',syncArticleRoute);
 resize(preferredWidth,false);applyLanguage();loadTimes();syncArticleRoute();refreshPublished(true);
 window.addEventListener('focus',()=>refreshPublished());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshPublished();});
 setInterval(()=>{const now=C.civilToday(currentZone());if(C.key(now)!==C.key(today)){today=now;renderCalendar();renderHoliday();loadTimes();}},60000);
+
+const topButton=$('scrollTop');function updateTopButton(){topButton.hidden=window.scrollY<400;}window.addEventListener('scroll',updateTopButton,{passive:true});window.addEventListener('resize',updateTopButton,{passive:true});topButton.onclick=()=>window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});updateTopButton();
