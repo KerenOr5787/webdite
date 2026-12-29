@@ -22,7 +22,7 @@ async function open(q,content){
  const hits=records(content).filter(r=>matched(r.title+' '+r.text,q));const ref=reference(q);
  if(ref){out.append(result(C.title(ref.book)+' '+ref.chapter+(ref.verse?':'+ref.verse:''),'Писания',window.KerenRefs.href(ref),'Открыть указанное место.'));}
  if(hits.length){out.append(E('h2','','Материалы сайта'));for(const r of hits)out.append(result(r.title,r.kind,r.href,snippet(r.text,q)));}
- const keys=/\p{Script=Hebrew}/u.test(q)?['wlc']:/\p{Script=Greek}/u.test(q)?['rahlfs-lxx','nestle1904']:/[а-яё]/i.test(q)?['synodal']:[];
+ const keys=/\p{Script=Hebrew}/u.test(q)?['wlc']:/\p{Script=Greek}/u.test(q)?['rahlfs-lxx','nestle1904']:/[а-яё]/i.test(q)?['synodal','apocrypha-ru']:[];
  status.textContent='Материалов: '+(hits.length+(ref?1:0))+(keys.length?' · поиск по тексту Писаний…':'');
  let total=0,errors=0;
  if(!ref)for(const key of keys){
