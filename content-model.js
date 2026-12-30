@@ -63,8 +63,40 @@ function videoId(value){
  }catch{return '';}
 }
 function video(v){return {id:id(v.id),title:string(v.title,300),description:string(v.description,2000),youtubeId:videoId(v.youtubeId),status:v.status==='published'?'published':'draft'};}
-function question(v){return {id:id(v.id),title:string(v.title,600),answer:string(v.answer,500000),author:string(v.author,250),email:string(v.email,254),replied:!!v.replied,status:v.status==='published'?'published':'draft'};}
-function validateQuestion(v){if(!v.title.trim())return 'Введи вопрос.';if(!v.answer.trim())return 'Введи ответ.';if(v.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))return 'Проверь почту читателя.';if(v.email&&!v.replied)return 'Сначала отправь личный ответ по почте и отметь отправку.';return '';}
+// Keep the original schema-1 question shape for old publications and backups.
+const QUESTION_TYPES=['text','heading','quote','list','note'];
+function questionText(v){return typeof v.question==='string'?v.question:v.title||'';}
+function questionBlocks(v){return Array.isArray(v.blocks)?v.blocks:[{id:'legacy-'+v.id,type:'text',text:v.answer||''}];}
+function plainInline(text){
+ return String(text||'').replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g,'$1 ($2)').replace(/\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|__([^_\n]+)__|==([^=\n]+)==|~~([^~\n]+)~~/g,(_,a,b,c,d,e)=>a||b||c||d||e||'').replace(/\^\{(\d+)\}/g,'$1');
+}
+function answerText(v){
+ const items=questionBlocks(v),ids=footnoteIds(items),plain=s=>plainInline(s).replace(footnoteMarker,(_,id)=>{const i=ids.indexOf(id);return i<0?'':' ['+(i+1)+']';});
+ const main=items.filter(meaningful).map(b=>plain(b.text)+(b.type==='quote'&&b.attribution?'\n— '+b.attribution:'')).join('\n\n');
+ const notes=ids.map((id,i)=>{const n=v.footnotes?.find(n=>n.id===id);return n?.text.trim()?(i+1)+'. '+plainInline(n.text):'';}).filter(Boolean);
+ return main+(notes.length?'\n\nСноски:\n'+notes.join('\n'):'');
+}
+function question(v){
+ const q={id:id(v.id),title:string(v.title,600),answer:string(v.answer,500000),author:string(v.author,250),email:string(v.email,254),replied:!!v.replied,status:v.status==='published'?'published':'draft'};
+ if(typeof v.question==='string')q.question=string(v.question,500000);
+ if(Array.isArray(v.blocks)){
+  q.blocks=v.blocks.map(block).filter(b=>QUESTION_TYPES.includes(b.type));
+  const seen=new Set();for(const b of q.blocks){if(seen.has(b.id))b.id=uid();seen.add(b.id);}
+  const notes=normalizeFootnotes(v.footnotes);if(notes.length)q.footnotes=notes;
+  q.answer=string(answerText(q),500000);
+ }
+ return q;
+}
+function newQuestion(){return question({id:uid(),title:'',question:'',answer:'',author:'',email:'',replied:false,status:'draft',blocks:[{id:uid(),type:'text',text:''}]});}
+function validateQuestion(v){
+ if(!v.title.trim())return 'Введи тему вопроса.';
+ if(!questionText(v).trim())return 'Введи вопрос читателя.';
+ if(!questionBlocks(v).some(meaningful))return 'Введи ответ.';
+ for(const id of (Array.isArray(v.blocks)?footnoteIds(v.blocks):[]))if(!v.footnotes?.find(n=>n.id===id&&n.text.trim()))return 'Заполни текст сноски [^'+id+'] или удали её ссылку из ответа.';
+ if(v.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))return 'Проверь почту читателя.';
+ if(v.email&&!v.replied)return 'Сначала отправь личный ответ по почте и отметь отправку.';
+ return '';
+}
 function normalize(v){
  if(!v||v.schema!==1||!Array.isArray(v.articles)||!Array.isArray(v.videos??[])||!Array.isArray(v.questions??[]))throw Error('Файл не является проектом Кэрэн Ор.');
  const articles=v.articles.map(article),videos=(v.videos??[]).map(video),questions=(v.questions??[]).map(question);
@@ -83,13 +115,13 @@ function publicData(v){
  const bad=p.articles.find(a=>a.status==='published'&&validateArticle(a));if(bad)throw Error('Статья «'+(bad.title||'Без названия')+'»: '+validateArticle(bad));
  const badVideo=p.videos.find(v=>v.status==='published'&&validateVideo(v));if(badVideo)throw Error('Видео «'+(badVideo.title||'Без названия')+'»: '+validateVideo(badVideo));
  const badQuestion=p.questions.find(q=>q.status==='published'&&validateQuestion(q));if(badQuestion)throw Error('Ответ на вопрос «'+(badQuestion.title||'Без названия')+'»: '+validateQuestion(badQuestion));
- return {schema:1,articles:p.articles.filter(a=>a.status==='published').map(a=>{const {footnotes,...rest}=a,ids=new Set(footnoteIds(a.blocks)),notes=(footnotes||[]).filter(n=>ids.has(n.id));return {...rest,blocks:a.blocks.filter(meaningful),...(notes.length?{footnotes:notes}:{})};}),videos:p.videos.filter(v=>v.status==='published'),questions:p.questions.filter(q=>q.status==='published').map(({email,replied,...q})=>q)};
+ return {schema:1,articles:p.articles.filter(a=>a.status==='published').map(a=>{const {footnotes,...rest}=a,ids=new Set(footnoteIds(a.blocks)),notes=(footnotes||[]).filter(n=>ids.has(n.id));return {...rest,blocks:a.blocks.filter(meaningful),...(notes.length?{footnotes:notes}:{})};}),videos:p.videos.filter(v=>v.status==='published'),questions:p.questions.filter(q=>q.status==='published').map(({email,replied,...q})=>{if(!Array.isArray(q.blocks))return q;const {footnotes,...rest}=q,ids=new Set(footnoteIds(q.blocks)),notes=(footnotes||[]).filter(n=>ids.has(n.id));return {...rest,blocks:q.blocks.filter(meaningful),...(notes.length?{footnotes:notes}:{})};})};
 }
 function serialize(v){return 'window.KEREN_CONTENT = '+JSON.stringify(publicData(v),null,2).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')+';\n';}
 function newArticle(){return article({id:uid(),status:'draft',title:'',author:'',category:'',summary:'',date:'',cover:null,blocks:[{id:uid(),type:'text',text:''}]});}
 function newBlock(type){return block({id:uid(),type,text:'',images:[],width:'large',align:'center'});}
 function summary(a){const text=a.summary.trim()||(a.blocks.find(b=>b.type==='text'&&b.text.trim())?.text||'');const clean=text.replace(footnoteMarker,'');return a.summary.trim()?clean:clean.replace(/\s+/g,' ').slice(0,240)+(clean.length>240?'…':'');}
 function duplicate(a){const out=copy(a);out.id=uid();out.title=(out.title||'Без названия')+' — копия';out.status='draft';out.blocks.forEach(b=>b.id=uid());return out;}
-return {TYPES,EMPTY,uid,copy,imageSrc,image,article,block,normalize,meaningful,validateArticle,validateVideo,validateQuestion,publicData,serialize,newArticle,newBlock,videoId,summary,duplicate,footnoteIds,nextFootnoteId};
+return {TYPES,QUESTION_TYPES,EMPTY,uid,copy,imageSrc,image,article,question,questionText,questionBlocks,answerText,block,normalize,meaningful,validateArticle,validateVideo,validateQuestion,publicData,serialize,newArticle,newQuestion,newBlock,videoId,summary,duplicate,footnoteIds,nextFootnoteId};
 });
 

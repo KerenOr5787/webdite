@@ -96,3 +96,6 @@
 /* Let the article card preview use the same full-image fitting as the public site. */
 .preview-card .feature-article{grid-template-columns:minmax(0,30%) minmax(0,1fr);align-items:start}
 @media(max-width:720px){.preview-card .feature-article{grid-template-columns:minmax(0,1fr);gap:12px}.preview-card .feature-image{justify-self:center}}
+
+/* Answer previews share the normal reading and list-card treatment. */
+.preview-card .question-card{max-width:520px}.preview-surface .question-card-title{font-size:1.18rem;margin:0}.preview-surface .question-card-description,.preview-surface .question-card-author{margin:0}.preview-surface .answer-question-label{font-size:1rem;margin:0 0 .55rem}.preview-surface .answer-heading h2{margin:0 0 .45rem}.preview-surface .answer-question p:last-child{margin-bottom:0}

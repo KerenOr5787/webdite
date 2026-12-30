@@ -47,6 +47,8 @@ function saveNow(){
 function current(){return project?.[section].find(a=>a.id===selected)||null;}
 function isAlive(a){return project.articles.includes(a)||project.videos.includes(a)||project.questions.includes(a);}
 function changed(a,sidebar=false){if(!isAlive(a))return;dirty(a);if(sidebar)renderSidebar();updateActions();}
+function changedBody(a){if(project.questions.includes(a)){a.replied=false;const check=$('questionReplySent');if(check)check.checked=false;}changed(a);}
+function blockTypes(a){return project.questions.includes(a)?M.QUESTION_TYPES:M.TYPES;}
 function action(text,fn,cls='',title=''){const b=E('button',cls,text);b.type='button';b.onclick=fn;if(title){b.title=title;b.setAttribute('aria-label',title);}return b;}
 function field(label,input){const wrap=E('div','field');const l=E('label','',label);input.id='field-'+M.uid();l.htmlFor=input.id;wrap.append(l,input);return wrap;}
 function input(type,value,placeholder,fn,maxLength){const e=E('input');e.type=type;e.value=value||'';e.placeholder=placeholder||'';if(maxLength)e.maxLength=maxLength;e.oninput=()=>fn(e.value);return e;}
@@ -58,7 +60,7 @@ function updateActions(){const a=current(),labels=sectionLabels[section];$('work
 function renderSidebar(){
  const q=$('searchItems').value.toLocaleLowerCase('ru').trim();const list=$('itemList');list.replaceChildren();
  for(const a of project[section]){
-  if(filter!=='all'&&filter!==a.status)continue;if(q&&!((a.title||'Без названия')+' '+(a.author||'')+' '+(a.category||'')).toLocaleLowerCase('ru').includes(q))continue;
+  if(filter!=='all'&&filter!==a.status)continue;if(q&&!((a.title||'Без названия')+' '+(a.author||'')+' '+(a.category||'')+' '+(a.question||'')).toLocaleLowerCase('ru').includes(q))continue;
   const b=action('',()=>choose(a.id),'item-row'+(a.id===selected?' active':''));
   b.setAttribute('aria-current',a.id===selected?'true':'false');b.append(E('strong','',a.title.trim()||'Без названия'),E('small',a.status==='published'?'is-published':'',status(a)));list.append(b);
  }
@@ -72,7 +74,7 @@ function setSection(s){
  choose(project[s][0]?.id||null);
 }
 function newItem(){
- const a=section==='articles'?M.newArticle():section==='questions'?{id:M.uid(),title:'',answer:'',author:'',email:'',replied:false,status:'draft'}:{id:M.uid(),title:'',description:'',youtubeId:'',status:'draft'};
+ const a=section==='articles'?M.newArticle():section==='questions'?M.newQuestion():{id:M.uid(),title:'',description:'',youtubeId:'',status:'draft'};
  project[section].unshift(a);filter='all';$('searchItems').value='';document.querySelectorAll('.filter-tabs button').forEach(b=>{const active=b.dataset.filter==='all';b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});
  dirty(a);choose(a.id);requestAnimationFrame(()=>$('editContent').querySelector('input')?.focus());}
 function updateTab(){for(const [id,v] of [['editTab','edit'],['previewTab','preview']]){$(id).classList.toggle('active',view===v);$(id).setAttribute('aria-pressed',String(view===v));}$('editContent').hidden=view!=='edit';$('previewContent').hidden=view!=='preview';}
@@ -95,21 +97,18 @@ function headerFields(a){
  return panel;
 }
 function renderArticleForm(a,root){
- root.append(headerFields(a));
- const panel=E('section','editor-panel');panel.append(E('h2','','Содержание'),E('p','metadata-hint','Вставь текст целиком или добавляй его по блокам. Фотографии можно разместить в любом месте.'));
- const toolbar=E('div','block-toolbar');
- for(const type of M.TYPES)toolbar.append(action('+ '+LABEL[type],()=>addBlock(a,type)));
- panel.append(toolbar);
- const stack=E('div','block-stack');a.blocks.forEach((b,i)=>stack.append(renderBlock(a,b,i)));
- if(!a.blocks.length)stack.append(E('p','small-status','Добавь первый блок.'));
- panel.append(stack);
- if(a.blocks.length){const more=E('div','block-toolbar');more.style.marginTop='15px';for(const type of ['text','image','heading','gallery','quote','list','note'])more.append(action('+ '+LABEL[type],()=>addBlock(a,type)));panel.append(more);}
- root.append(panel);
- root.append(footnotePanel(a));
+ root.append(headerFields(a));renderBodyEditor(a,root,'Содержание','Вставь текст целиком или добавляй его по блокам. Фотографии можно разместить в любом месте.');
+}
+function renderBodyEditor(a,root,title,hint){
+ const panel=E('section','editor-panel');panel.append(E('h2','',title),E('p','metadata-hint',hint));
+ const toolbar=E('div','block-toolbar');for(const type of blockTypes(a))toolbar.append(action('+ '+LABEL[type],()=>addBlock(a,type)));panel.append(toolbar);
+ const stack=E('div','block-stack');a.blocks.forEach((b,i)=>stack.append(renderBlock(a,b,i)));if(!a.blocks.length)stack.append(E('p','small-status','Добавь первый блок.'));panel.append(stack);
+ if(a.blocks.length){const more=E('div','block-toolbar');more.style.marginTop='15px';for(const type of blockTypes(a))more.append(action('+ '+LABEL[type],()=>addBlock(a,type)));panel.append(more);}
+ root.append(panel);root.append(footnotePanel(a));
 }
 function addBlock(a,type,after){
  const b=M.newBlock(type),index=after===undefined?a.blocks.length:a.blocks.findIndex(x=>x.id===after)+1;
- a.blocks.splice(Math.max(0,index),0,b);collapsed.delete(b.id);expandedInsert=null;changed(a);renderEditor();
+ a.blocks.splice(Math.max(0,index),0,b);collapsed.delete(b.id);expandedInsert=null;changedBody(a);renderEditor();
  requestAnimationFrame(()=>{const node=document.getElementById('block-'+b.id);node?.scrollIntoView({block:'center',behavior:'smooth'});node?.querySelector('textarea,input:not([type=file])')?.focus({preventScroll:true});});
 }
 function blockSummary(b){if(b.type==='image')return b.caption||b.alt||(b.src?'Фотография загружена':'');if(b.type==='gallery')return b.images.length+' фото';return (b.text||'').replace(/\s+/g,' ').slice(0,80);}
@@ -120,57 +119,57 @@ function renderBlock(a,b,index){
  const fold=action(isCollapsed?'▸':'▾',()=>{if(collapsed.has(b.id))collapsed.delete(b.id);else collapsed.add(b.id);renderEditor();},'icon-button',isCollapsed?'Развернуть блок':'Свернуть блок');fold.setAttribute('aria-expanded',String(!isCollapsed));
  head.append(label,tools);tools.append(fold);
  const up=action('↑',()=>shift(a,b,-1),'icon-button','Переместить блок вверх'),down=action('↓',()=>shift(a,b,1),'icon-button','Переместить блок вниз');up.disabled=index===0;down.disabled=index===a.blocks.length-1;
- tools.append(up,down,action('+',()=>{expandedInsert=expandedInsert===b.id?null:b.id;renderEditor();},'icon-button','Вставить блок после этого'),action('×',()=>{if(!M.meaningful(b)||confirm('Удалить этот блок?')){a.blocks=a.blocks.filter(x=>x.id!==b.id);changed(a);renderEditor();}},'icon-button','Удалить блок'));
+ tools.append(up,down,action('+',()=>{expandedInsert=expandedInsert===b.id?null:b.id;renderEditor();},'icon-button','Вставить блок после этого'),action('×',()=>{if(!M.meaningful(b)||confirm('Удалить этот блок?')){a.blocks=a.blocks.filter(x=>x.id!==b.id);changedBody(a);renderEditor();}},'icon-button','Удалить блок'));
  item.append(head);
  const updateLabel=()=>label.textContent=LABEL[b.type]+(blockSummary(b)?' · '+blockSummary(b):'');
  if(!isCollapsed){
   const body=E('div','block-body');
   if(b.type==='image'){
-   body.append(imageControl(a,b,im=>{Object.assign(b,im||{src:'',alt:'',caption:''});changed(a);renderEditor();},{label:'Загрузить фотографию',caption:true}));
+   body.append(imageControl(a,b,im=>{Object.assign(b,im||{src:'',alt:'',caption:''});changedBody(a);renderEditor();},{label:'Загрузить фотографию',caption:true}));
    const options=E('div','block-extra');
    const placement=select([['center','По центру · без обтекания'],['left','Слева · без обтекания'],['right','Справа · без обтекания'],['wrap-left','Слева · текст справа'],['wrap-right','Справа · текст слева']],b.wrap?'wrap-'+b.align:b.align,v=>{
     if(v.startsWith('wrap-')){
      b.wrap=true;b.align=v.slice(5);
      if(b.width==='full'){b.width='large';size.value='large';}
     }else{delete b.wrap;b.align=v;}
-    changed(a);
+    changedBody(a);
    });
    const size=select([['small','Небольшая'],['medium','Средняя'],['large','Большая'],['full','На всю ширину']],b.width,v=>{
     b.width=v;
     if(v==='full'&&b.wrap){delete b.wrap;placement.value=b.align;}
-    changed(a);
+    changedBody(a);
    });
    options.append(field('Размер',size),field('Расположение и обтекание',placement));body.append(options,E('p','metadata-hint','Для обтекания поставь фотографию перед текстом, который должен идти рядом. На узком экране фотография будет отдельным блоком. Размер «На всю ширину» выключает обтекание.'));
   }else if(b.type==='gallery'){
    const gallery=E('div','gallery-editor');b.images.forEach((im,i)=>{
-    const box=imageControl(a,im,next=>{if(next)b.images[i]=next;else b.images.splice(i,1);changed(a);renderEditor();},{label:'Заменить фото',caption:true});
+    const box=imageControl(a,im,next=>{if(next)b.images[i]=next;else b.images.splice(i,1);changedBody(a);renderEditor();},{label:'Заменить фото',caption:true});
     gallery.append(box);
    });
    gallery.append(uploadButton('Добавить фотографии',true,async files=>{
-    await uploadFiles(files,a,imgs=>{if(!a.blocks.includes(b))return;b.images.push(...imgs);changed(a);renderEditor();});
+    await uploadFiles(files,a,imgs=>{if(!a.blocks.includes(b))return;b.images.push(...imgs);changedBody(a);renderEditor();});
    }));body.append(gallery);
   }else{
-   const text=area(b.text,b.type==='list'?'Каждый пункт с новой строки.':b.type==='heading'?'Введите подзаголовок':'Напиши или вставь текст',v=>{b.text=v;changed(a);updateLabel();refreshFootnoteLabels(a);},b.type==='heading'?2:b.text?.length>500?7:4);
+   const text=area(b.text,b.type==='list'?'Каждый пункт с новой строки.':b.type==='heading'?'Введите подзаголовок':'Напиши или вставь текст',v=>{b.text=v;changedBody(a);updateLabel();refreshFootnoteLabels(a);},b.type==='heading'?2:b.text?.length>500?7:4);
    if(b.type==='heading')text.className='heading-text';
-   if(b.type==='list'){const kind=field('Вид списка',select([['false','Маркированный'],['true','Нумерованный']],String(b.ordered),v=>{b.ordered=v==='true';changed(a);}));body.append(kind);}
+   if(b.type==='list'){const kind=field('Вид списка',select([['false','Маркированный'],['true','Нумерованный']],String(b.ordered),v=>{b.ordered=v==='true';changedBody(a);}));body.append(kind);}
    body.append(formatTools(text,a,b.type==='quote'),text);
-   if(b.type==='quote')body.append(field('Источник цитаты',input('text',b.attribution,'Например: Матфея 23:1-12',v=>{b.attribution=v;changed(a);},2000)),E('p','metadata-hint','Номера стихов распознаются по диапазону в источнике. При необходимости выдели цифру и нажми «Номер стиха».'));
+   if(b.type==='quote')body.append(field('Источник цитаты',input('text',b.attribution,'Например: Матфея 23:1-12',v=>{b.attribution=v;changedBody(a);},2000)),E('p','metadata-hint','Номера стихов распознаются по диапазону в источнике. При необходимости выдели цифру и нажми «Номер стиха».'));
   }item.append(body);
  }
  if(expandedInsert===b.id){
-  const between=E('div','insert-between'),picker=select([['','Выбрать блок…'],...M.TYPES.map(t=>[t,LABEL[t]])],'',v=>{if(v)addBlock(a,v,b.id);});
+  const between=E('div','insert-between'),picker=select([['','Выбрать блок…'],...blockTypes(a).map(t=>[t,LABEL[t]])],'',v=>{if(v)addBlock(a,v,b.id);});
   between.append(picker,action('Отмена',()=>{expandedInsert=null;renderEditor();}));item.append(between);
  }
  return item;
 }
-function shift(a,b,d){const i=a.blocks.indexOf(b),j=i+d;if(j<0||j>=a.blocks.length)return;[a.blocks[i],a.blocks[j]]=[a.blocks[j],a.blocks[i]];changed(a);renderEditor();requestAnimationFrame(()=>document.getElementById('block-'+b.id)?.scrollIntoView({block:'nearest'}));}
+function shift(a,b,d){const i=a.blocks.indexOf(b),j=i+d;if(j<0||j>=a.blocks.length)return;[a.blocks[i],a.blocks[j]]=[a.blocks[j],a.blocks[i]];changedBody(a);renderEditor();requestAnimationFrame(()=>document.getElementById('block-'+b.id)?.scrollIntoView({block:'nearest'}));}
 function formatTools(t,a,quote=false){
  const row=E('div','format-tools');
  const format=(before,after,placeholder)=>{
   const from=t.selectionStart,to=t.selectionEnd;const v=t.value.slice(from,to)||placeholder;
   t.setRangeText(before+v+after,from,to,'select');t.focus();t.setSelectionRange(from+before.length,from+before.length+v.length);t.dispatchEvent(new Event('input',{bubbles:true}));
  };
- row.append(action('Жирный',()=>format('**','**','текст')),action('Курсив',()=>format('*','*','текст')),action('Ссылка',()=>{
+ row.append(action('Жирный',()=>format('**','**','текст')),action('Курсив',()=>format('*','*','текст')),action('Подчеркнуть',()=>format('__','__','текст')),action('Выделить цветом',()=>format('==','==','текст')),action('Зачеркнуть',()=>format('~~','~~','текст')),action('Ссылка',()=>{
   const url=prompt('Введи адрес ссылки (https://…)','https://');if(!url)return;
   try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw Error();format('[',']('+u.href+')','название ссылки');}catch{message('Введи действительный адрес http:// или https://.',true);}
  }));
@@ -196,7 +195,7 @@ function refreshFootnoteLabels(a){
  }
 }
 function footnotePanel(a){
- const panel=E('section','editor-panel footnote-editor');panel.append(E('h2','','Сноски'),E('p','metadata-hint','Поставь курсор в нужном месте текста и нажми «Сноска» над текстовым полем. Метка [^1] в редакторе станет надстрочным номером на сайте. Сноски автоматически появятся в конце статьи.'));
+ const panel=E('section','editor-panel footnote-editor');panel.append(E('h2','','Сноски'),E('p','metadata-hint','Поставь курсор в нужном месте текста и нажми «Сноска» над текстовым полем. Метка [^1] в редакторе станет надстрочным номером на сайте. Сноски автоматически появятся в конце материала.'));
  const list=E('div','footnote-editor-list');list.id='footnoteList';panel.append(list);
  renderFootnoteList(a,list);return panel;
 }
@@ -207,14 +206,14 @@ function renderFootnoteList(a,list=$('footnoteList')){
  for(const note of a.footnotes){
   const row=E('div','footnote-editor-row');
   const box=E('div','footnote-editor-field');
-  const text=area(note.text,'Текст сноски или источник',v=>{note.text=v;changed(a);},3);text.maxLength=50000;
+  const text=area(note.text,'Текст сноски или источник',v=>{note.text=v;changedBody(a);},3);text.maxLength=50000;
   const wrap=field(footnoteLabel(a,note.id),text);wrap.querySelector('label').dataset.footnoteLabel=note.id;box.append(wrap);
   const remove=action('Удалить',()=>{
    if(!confirm('Удалить эту сноску и все её ссылки в тексте?'))return;
    const marker='[^'+note.id+']';
    for(const b of a.blocks)if(typeof b.text==='string')b.text=b.text.split(marker).join('');
    a.footnotes=a.footnotes.filter(n=>n.id!==note.id);
-   changed(a);renderEditor();
+   changedBody(a);renderEditor();
   },'danger');
   row.append(box,remove);list.append(row);
  }
@@ -225,7 +224,7 @@ function insertFootnote(a,t){
  const dialog=E('dialog','footnote-dialog');dialog.setAttribute('aria-label','Добавить сноску');
  const form=E('form'),head=E('h2','','Добавить сноску');
  const text=area('','Напиши пояснение, источник или библиографическую ссылку',()=>{},5);text.required=true;text.maxLength=50000;
- const hint=E('p','metadata-hint','Ссылка будет вставлена в указанное место текста; пояснение появится в конце статьи.');
+ const hint=E('p','metadata-hint','Ссылка будет вставлена в указанное место текста; пояснение появится в конце материала.');
  const footer=E('div','footnote-dialog-actions'),cancel=action('Отмена',()=>dialog.close(),'secondary'),submit=E('button','','Вставить сноску');submit.type='submit';
  footer.append(cancel,submit);form.append(head,hint,field('Текст сноски',text),footer);dialog.append(form);document.body.append(dialog);
  dialog.addEventListener('close',()=>{dialog.remove();if(t.isConnected)t.focus({preventScroll:true});});
@@ -281,11 +280,20 @@ function imageControl(a,im,onChange,opts={}){
  box.ondragover=e=>{e.preventDefault();box.style.borderColor='#203d50';};box.ondragleave=()=>box.style.borderColor='';box.ondrop=e=>{e.preventDefault();box.style.borderColor='';const files=[...e.dataTransfer.files];if(files.length)uploadFiles(files.slice(0,1),a,imgs=>onChange(imgs[0]));};return box;
 }
 function renderQuestionForm(a,root){
- const panel=E('section','editor-panel');const check=E('input');check.type='checkbox';check.checked=!!a.replied;
+ // Legacy title was the question. Retain it before allowing a separate topic.
+ if(typeof a.question!=='string')a.question=a.title;
+ if(!Array.isArray(a.blocks))a.blocks=M.questionBlocks(a).map(b=>({...b,id:M.uid()}));
+ const panel=E('section','editor-panel');
+ const title=input('text',a.title,'Например: Смысл притчи о неправедном судье',v=>{a.title=v;changed(a,true);},600);title.className='title-input';
+ const prompt=area(a.question,'Вставь сам вопрос читателя, без личных сведений',v=>{a.question=v;changed(a,true);},5);prompt.maxLength=500000;
+ panel.append(field('Тема (заголовок)',title),field('Вопрос читателя (описание темы)',prompt),E('p','metadata-hint','Тема и начало вопроса появятся в списке. При открытии ответа будет виден полный вопрос.'),field('Подпись к ответу (необязательно)',input('text',a.author,'Имя автора',v=>{a.author=v;changed(a);},250)));root.append(panel);
+ renderBodyEditor(a,root,'Ответ','Добавляй текст, цитаты с источниками, подзаголовки, списки и сноски. Для выделения текста используй кнопки над полем.');
+ const mail=E('section','editor-panel');mail.append(E('h2','','Личный ответ читателю'));
+ const check=E('input');check.type='checkbox';check.id='questionReplySent';check.checked=!!a.replied;
  const label=E('label');label.append(check,document.createTextNode(' Личный ответ отправлен по электронной почте'));
  check.onchange=()=>{a.replied=check.checked;changed(a);};
- const reply=action('Ответить по почте',()=>{if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email||'')){message('Введи корректную почту читателя.',true);return;}if(!a.answer.trim()){message('Сначала напиши ответ.',true);return;}location.href='mailto:'+encodeURIComponent(a.email)+'?subject='+encodeURIComponent('Ответ на вопрос — Кэрэн Ор')+'&body='+encodeURIComponent(a.answer);message('Отправь письмо в почтовой программе, затем отметь отправку.');},'secondary');
- panel.append(field('Вопрос',input('text',a.title,'Напиши вопрос читателя',v=>{a.title=v;changed(a,true);},600)),field('Почта читателя (не публикуется)',input('email',a.email||'','Адрес из входящего письма',v=>{a.email=v.trim();a.replied=false;check.checked=false;changed(a);},254)),field('Ответ',area(a.answer,'Текст ответа',v=>{a.answer=v;a.replied=false;check.checked=false;changed(a);},12)),reply,label,E('p','metadata-hint','Сначала отправь личный ответ и подтверди отправку. Перед публикацией убери из вопроса личные сведения. Почта читателя останется только в приватном проекте.'),field('Подпись к ответу (необязательно)',input('text',a.author,'Имя автора',v=>{a.author=v;changed(a);},250)));root.append(panel);
+ const reply=action('Ответить по почте',()=>{if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email||'')){message('Введи корректную почту читателя.',true);return;}const text=M.answerText(a);if(!text.trim()){message('Сначала напиши ответ.',true);return;}location.href='mailto:'+encodeURIComponent(a.email)+'?subject='+encodeURIComponent('Кэрэн Ор — '+(a.title||'Ответ на вопрос'))+'&body='+encodeURIComponent(text);message('Отправь письмо в почтовой программе, затем отметь отправку.');},'secondary');
+ mail.append(field('Почта читателя (не публикуется)',input('email',a.email||'','Адрес из входящего письма',v=>{a.email=v.trim();a.replied=false;check.checked=false;changed(a);},254)),reply,label,E('p','metadata-hint','Сначала отправь личный ответ и подтверди отправку. Почта читателя останется только в приватном проекте. В письмо попадёт обычный текст, включая источники и сноски.'));root.append(mail);
 }
 function renderVideoForm(a,root){
  const panel=E('section','editor-panel');panel.append(field('Название видео',input('text',a.title,'Название',v=>{a.title=v;changed(a,true);},300)));
@@ -296,7 +304,7 @@ function renderPreview(a){
  const root=$('previewContent');root.replaceChildren();
  const surface=E('div','preview-surface');
  if(section==='articles'){const card=E('div','preview-card');card.append(E('p','small-status','В списке статей'),R.card(a,PREFIX));surface.append(card);const read=E('div','article-reader');R.article(read,a,PREFIX);surface.append(read);}
- else if(section==='questions'){const q=R.question(a);q.open=true;surface.append(q);}
+ else if(section==='questions'){const card=E('div','preview-card');card.append(E('p','small-status','В списке ответов'),R.questionCard(a));surface.append(card);const read=E('div','question-reader');R.answer(read,a);surface.append(read);}
  else if(M.videoId(a.youtubeId))surface.append(R.youtube(a));
  else surface.append(E('p','','Добавь действительную ссылку YouTube, чтобы увидеть видео.'));
  root.append(surface);for(const a of surface.querySelectorAll('a.scripture-ref')){a.href='../'+a.getAttribute('href');a.target='_blank';a.rel='noopener';}
@@ -309,7 +317,7 @@ function toggleStatus(){
 }
 function duplicateItem(){
  const a=current();if(!a)return;
- const next=section==='articles'?M.duplicate(a):{...M.copy(a),id:M.uid(),title:a.title+' — копия',status:'draft'};
+ const next=section==='articles'?M.duplicate(a):{...M.copy(a),id:M.uid(),title:a.title+' — копия',status:'draft'};if(section==='questions'){next.email='';next.replied=false;if(next.blocks)next.blocks.forEach(b=>b.id=M.uid());}
  project[section].unshift(next);dirty(next);filter='all';$('searchItems').value='';document.querySelectorAll('.filter-tabs button').forEach(b=>{const active=b.dataset.filter==='all';b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});choose(next.id);
 }
 function deleteItem(){

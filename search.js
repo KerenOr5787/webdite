@@ -12,7 +12,7 @@ function records(content){
  for(const j of window.KEREN_JOURNALS||[])list.push({title:'Журнал — выпуск № '+j.number,kind:'Архив журнала',href:'#journals?issue='+j.id,text:'Кэрэн Ор Луч Света '+j.date+' '+(j.number===1?'Вдохновлённые Словом Начало бытия человека Факты творения Найдет ли веру на земле Искусство толкования':'Пьер Вальдо Рассеяние народов Точная настройка Искусство толкования')});
  for(const a of content.articles||[])list.push({title:a.title,kind:'Статья',href:'#article-'+a.id,text:[a.author,a.category,a.summary,a.cover?.caption,...a.blocks.flatMap(b=>[b.text,b.attribution,b.caption,b.alt,...(b.images||[]).flatMap(i=>[i.caption,i.alt])])].filter(Boolean).join(' ')});
  for(const v of content.videos||[])list.push({title:v.title,kind:'Видеозапись',href:'#videos?video='+encodeURIComponent(v.id),text:v.description});
- for(const f of content.questions||[])list.push({title:f.title,kind:'Ответ на вопрос',href:'#questions?answer='+encodeURIComponent(f.id),text:f.answer+' '+f.author});
+ for(const f of content.questions||[])list.push({title:f.title,kind:'Ответ на вопрос',href:'#questions?answer='+encodeURIComponent(f.id),text:[window.KerenContent.questionText(f),window.KerenContent.answerText(f),f.author].filter(Boolean).join(' ')});
  const calendar=window.KerenCalendar;if(calendar){const yr=new Date().getFullYear(),seen=new Set();for(const a of calendar.buildEvents(yr,false)){if(seen.has(a.id))continue;seen.add(a.id);list.push({title:calendar.name(a.id,'ru'),kind:'Календарь',href:'#calendar',text:'Еврейский календарь праздник памятный день'});}}
  return list;
 }

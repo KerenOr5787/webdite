@@ -45,13 +45,14 @@ function linked(parent,txt,notes){
  linkedText(parent,txt.slice(at));
 }
 function inline(parent,txt,notes){
- // Deliberately small formatting syntax: **bold**, *italic*, and [label](https://...).
- const pattern=/\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g;
+ // Safe inline formatting: bold, italic, underline, highlight, strike, and links.
+ const pattern=/\*\*([^*\n]+)\*\*|\*([^*\n]+)\*|__([^_\n]+)__|==([^=\n]+)==|~~([^~\n]+)~~|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g;
  let at=0;for(const m of String(txt||'').matchAll(pattern)){
   linked(parent,txt.slice(at,m.index),notes);
   if(m[1]){const e=el('strong');linked(e,m[1],notes);parent.append(e);}
   else if(m[2]){const e=el('em');linked(e,m[2],notes);parent.append(e);}
-  else{const href=safeLink(m[4]);if(href){const a=el('a');hebrewText(a,m[3]);a.href=href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);}else parent.append(document.createTextNode(m[0]));}
+  else if(m[3]||m[4]||m[5]){const e=el(m[3]?'u':m[4]?'mark':'s',m[4]?'content-highlight':'');linked(e,m[3]||m[4]||m[5],notes);parent.append(e);}
+  else{const href=safeLink(m[7]);if(href){const a=el('a');hebrewText(a,m[6]);a.href=href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);}else parent.append(document.createTextNode(m[0]));}
   at=m.index+m[0].length;
  }
  linked(parent,String(txt||'').slice(at),notes);
@@ -182,20 +183,24 @@ function card(a,prefix=''){
  const read=el('a','plain-link','Читать статью');read.href=href;content.append(read);item.append(content);return item;
 }
 function youtube(v){const box=el('article','published-video');box.id='video-'+v.id;box.append(el('h3','',v.title));if(v.description){const p=el('p');inline(p,v.description);box.append(p);}const button=el('button','','Смотреть видео');button.type='button';box.append(button);button.onclick=()=>{if(!M.videoId(v.youtubeId))return;const player=el('div','video-player');button.replaceWith(player);window.KerenVideo.mount(player,v.youtubeId,v.title);};return box;}
-function question(q){const box=el('details','qa-item');box.id='answer-'+q.id;box.append(el('summary','',q.title));const content=el('div');textParas(content,q.answer);if(q.author)content.append(el('p','meta',q.author));box.append(content);return box;}
+function question(q){const box=el('details','qa-item');box.id='answer-'+q.id;box.append(el('summary','',q.title));const content=el('div');answer(content,q);box.append(content);return box;}
 function questionCard(q){
  const box=el('article','question-card');
  const link=el('a','question-card-link');link.href='#questions?answer='+encodeURIComponent(q.id);
- const title=el('h2','question-card-title',q.title);link.append(title);
+ const title=el('h2','question-card-title',q.title||'Без темы');link.append(title);
+ const question=M.questionText(q).trim();
+ if(question&&question!==q.title.trim())link.append(el('p','question-card-description',question));
  if(q.author)link.append(el('p','question-card-author',q.author));
  link.append(el('span','question-card-read','Читать ответ →'));
  box.append(link);return box;
 }
 function answer(root,q){
  root.replaceChildren();const body=el('article','answer-article');
- body.append(el('h1','answer-title',q.title));
- if(q.author)body.append(el('p','article-author',q.author));
- const copy=el('div','reading-copy answer-copy');textParas(copy,q.answer);body.append(copy);root.append(body);
+ body.append(el('h1','answer-title',q.title||'Без темы'));
+ const question=M.questionText(q).trim();
+ if(question&&question!==q.title.trim()){const prompt=el('div','answer-question');prompt.append(el('h2','answer-question-label','Вопрос читателя'));textParas(prompt,question);body.append(prompt);}
+ const head=el('div','answer-heading');head.append(el('h2','','Ответ'));if(q.author)head.append(el('p','article-author',q.author));body.append(head);
+ const copy=el('div','reading-copy answer-copy magazine-copy'),notes=footnotesFor(q);blocks(copy,M.questionBlocks(q),'',notes);notes.append(copy);body.append(copy);root.append(body);
 }
 window.KerenRender={question,questionCard,answer,el,asset,inline,figure,blocks,article,card,youtube};
 })();

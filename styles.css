@@ -664,3 +664,12 @@ footer{background:#fff;border-top:1px solid #dcd8ce}
  font-style:normal;line-height:1.4;color:inherit;letter-spacing:normal;
  direction:rtl;unicode-bidi:isolate;
 }
+
+/* Question topics, full reader questions, and shared text formatting. */
+.question-card-description{margin:0;color:#444b4a;font-size:.94rem;line-height:1.48;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.answer-question{margin:1.1rem 0 1.65rem;padding:1rem 1.25rem;border-inline-start:3px solid var(--theme-accent,#a28b57);background:var(--theme-wash,#f6f2e9);border-radius:2px;overflow-wrap:anywhere}
+.answer-question .answer-question-label{font-size:1rem;color:var(--navy);margin:0 0 .55rem}
+.answer-question p{white-space:pre-line;margin:0 0 .75em;line-height:1.65}.answer-question p:last-child{margin-bottom:0}
+.answer-heading{margin:0 0 1rem}.answer-heading h2{font-size:1.5rem;color:var(--navy);margin:0 0 .45rem}.answer-heading .article-author{margin:0}
+.content-highlight{background:#f7e7aa;color:inherit;border-radius:2px;padding:0 .08em}
+@media(max-width:650px){.answer-question{padding:.8rem .95rem}.question-card-description{-webkit-line-clamp:2}}
