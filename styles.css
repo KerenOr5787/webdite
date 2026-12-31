@@ -653,7 +653,11 @@ footer{background:#fff;border-top:1px solid #dcd8ce}
 .magazine-copy>.content-image[data-wrap="true"][data-align="left"]{float:left;margin-left:0;margin-right:1.25em}
 .magazine-copy>.content-image[data-wrap="true"][data-align="right"]{float:right;margin-right:0;margin-left:1.25em}
 .magazine-copy>.content-image[data-wrap="true"]>figcaption{overflow-wrap:anywhere}
-.magazine-copy>.content-image:not([data-wrap="true"]),.magazine-copy>.content-gallery,.magazine-copy>h2,.magazine-copy>.magazine-quote,.magazine-copy>.magazine-footnotes,.magazine-copy>.article-footnotes,.magazine-copy>.content-list{clear:both}
+.magazine-copy>.content-image:not([data-wrap="true"]),.magazine-copy>.content-gallery,.magazine-copy>h2,.magazine-copy>.magazine-footnotes,.magazine-copy>.article-footnotes,.magazine-copy>.content-list{clear:both}
+/* A quotation may share a row with a floating image. Its own formatting context
+   keeps the quote's border, background and attribution outside the image. If
+   the available lane is too narrow, the quote moves below the float. */
+.magazine-copy>.magazine-quote{display:flow-root;clear:none;min-inline-size:min(100%,15rem);overflow-wrap:anywhere}
 @media(max-width:680px){
  .magazine-copy>.content-image[data-wrap="true"][data-align]{float:none;max-width:100%;margin:1.2em auto}
 }
